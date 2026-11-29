@@ -96,3 +96,8 @@
 .sc-excepcion h4 { font-size: 13.5px; font-weight: 600; }
 .sc-exc-form, .sc-exc { display: grid; gap: 8px; padding: 10px 12px; border-radius: 8px; background: var(--card-2); }
 .sc-exc.vencida { box-shadow: inset 3px 0 0 var(--red); }
+.sc-dod-nivel { font-size: 13px; }
+.sc-dod-nivel summary { cursor: pointer; font-weight: 600; }
+.sc-dod-nivel > p, .sc-dod-nivel ul { margin-top: 8px; }
+.sc-dod-nivel .sc-crit-cuerpo p { font-size: 12.5px; }
+.checklist .ck-pts { width: auto; flex: none; height: 28px; min-height: 28px; padding-block: 2px; font-size: 12.5px; }

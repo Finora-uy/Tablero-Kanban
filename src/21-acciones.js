@@ -70,6 +70,10 @@ const acciones = {
       avisar('Una tarea nueva no puede crearse en Listo: primero tiene que cumplir la Definition of Ready. Creala en otra columna y pasala a Listo desde el detalle.', 'error');
       return null;
     }
+    if (esFinal(columna) && esTareaScrum(c)) {
+      avisar(`Una tarea de Scrum nueva no puede crearse en ${nombreColumna(columna)}: primero tiene que cumplir la Definition of Done.`, 'error');
+      return null;
+    }
     const enCol = tareasDeColumna(columna);
     const orden = enCol.length ? enCol[enCol.length - 1].orden + 1024 : 1024;
     const ahora = ahoraISO();
@@ -128,6 +132,9 @@ const acciones = {
           avisar(`Para pasarla a ${nombreColumna(colId)} falta el OK de ${faltan.map(nombreMiembro).join(', ')}. Cada uno lo da en el detalle de la tarea, en ${(estado.config || CONFIG_BASE).columnas.find(c => esRevision(c.id))?.nombre || 'revisión'}.`, 'error');
           return Promise.resolve(false);
         }
+        // Las tareas de Scrum, además, tienen que cumplir la Definition of Done (o tener una excepción aprobada)
+        const sinDoD = motivoDoDBloqueado({ ...t, ...extra, id });
+        if (sinDoD) { avisar(sinDoD, 'error'); notificar(); return Promise.resolve(false); }
       }
       // No pasa a En curso sin estimación en puntos
       const enCursoCol = columnaEnCurso();

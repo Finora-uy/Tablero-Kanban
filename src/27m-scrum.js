@@ -67,14 +67,14 @@ const DOR_HISTORIA = [
     texto: 'Están escritos y son verificables, preferentemente Dado / Cuando / Entonces. Para cálculos financieros, al menos un caso con valores esperados.',
     auto: t => (t.criterios || []).length > 0, falta: 'cargá los criterios de aceptación' },
   { id: 'estimacion', nombre: 'Estimación', verifica: 'Equipo completo', manual: false,
-    texto: 'Estimada con planning poker (1, 2, 3, 5, 8 o 13). Un ítem de 13 puntos se divide en subtareas antes de entrar.',
-    auto: t => tieneEstimacion(t) && (Number(t.estimacion) < 13 || (t.subtareas || []).length >= 2), falta: 'estimala; si son 13 puntos, dividila en al menos 2 subtareas' },
+    texto: 'Estimada con planning poker (1, 2, 3, 5, 8 o 13). Un ítem de 13 puntos se divide antes de entrar en subtareas, cada una con su propia estimación.',
+    auto: t => tieneEstimacion(t) && (Number(t.estimacion) < 13 || ((t.subtareas || []).length >= 2 && t.subtareas.every(s => Number(s.pts) > 0))), falta: 'estimala; si son 13 puntos, dividila en al menos 2 subtareas y poné los puntos de cada una' },
   { id: 'dependencias', nombre: 'Dependencias', verifica: 'Arquitecto', manual: true,
     texto: 'Las dependencias con otros ítems, datos, servicios externos o definiciones del experto están resueltas o planificadas en el mismo sprint.' },
   { id: 'datos', nombre: 'Datos de prueba', verifica: 'Ingeniero de requerimientos', manual: true,
     texto: 'Hay datos sintéticos o anonimizados para desarrollar y probar. Si requiere una definición financiera, se consultó al experto (riesgo PD-07).' },
   { id: 'diseno', nombre: 'Diseño y explicabilidad', verifica: 'Arquitecto', manual: true,
-    texto: 'Si tiene interfaz, hay boceto o prototipo acordado. Se definió qué dato de origen, fórmula y supuestos se muestran junto a cada resultado (RF-66 a RF-68).' },
+    texto: 'Si tiene interfaz, hay boceto o prototipo acordado. Se definió qué dato de origen, fórmula y supuestos se muestran junto a cada resultado (RF-64 a RF-66).' },
   { id: 'calidad', nombre: 'Requisitos de calidad', verifica: 'Arquitecto y SQA', manual: true,
     texto: 'Se identificaron las restricciones no funcionales que le aplican: seguridad, protección de datos (Ley 18.331) o rendimiento.' },
   { id: 'capacidad', nombre: 'Capacidad', verifica: 'Scrum Master', manual: true,
@@ -208,7 +208,8 @@ const accionesScrum = {
     const t = estado.tareas.get(tareaId);
     if (!t || !yo()) { if (!yo()) avisar('Sumate al tablero (menú de tu perfil) para tildar la DoR.', 'error'); return Promise.resolve(false); }
     const checks = { ...((t.dor && t.dor.checks) || {}) };
-    if (on) checks[critId] = { por: yo(), en: ahoraISO() }; else delete checks[critId];
+    // null y no borrar la clave: el modo local fusiona los objetos anidados
+    checks[critId] = on ? { por: yo(), en: ahoraISO() } : null;
     return acciones.actualizarTarea(tareaId, { dor: { checks } }, null);
   },
   // Pasa la tarea a Listo; si ya avanzó más allá de esa columna (por ejemplo, ya está En curso), solo registra que cumple la DoR

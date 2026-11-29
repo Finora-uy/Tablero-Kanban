@@ -169,6 +169,7 @@ function VistaHitos({ ctx, editable, alEditar, alVerTareas }) {
         <span>${ts.length ? `${hechas.length} de ${ts.length} tareas hechas` : 'Sin tareas asignadas'}</span>
         <span class="mono">${pts ? `${ptsH}/${pts} pts` : ''}</span>
       </div>
+      ${x.tipo !== 'sprint' && html`<${DoDNivel} nivel="hito" doc=${x} ctx=${ctx} editable=${editable} />`}
       ${ts.length > 0 && html`<div><button class="btn btn-chico" onClick=${() => alVerTareas(x.id)}>Ver sus tareas en el tablero</button></div>`}
     </article>`;
   };

@@ -87,7 +87,7 @@ function SeccionDoR({ t, ctx, editable, act }) {
     </li>`;
   };
   return html`<section class=${'seccion sc-dor' + (listaParaSprint ? ' lista' : '')}>
-    <div class="seccion-cab"><h3>Definition of Ready</h3><span class="mono tenue">${ev.cumplidos}/${ev.total}</span>
+    <div class="seccion-cab"><h3>Definition of Ready</h3><span class="mono tenue">${ev.cumplidos}/${ev.total}</span><span class="tag baja" title="Versión 1.1, FIN-67">v1.1</span>
       ${t.columna === 'listo' ? html`<span class="tag hecho"><${Icono} n="check" t=${11} />Listo</span>` : listaParaSprint ? html`<span class="tag hecho">Lista</span>` : aprobada ? html`<span class="tag media">Con excepción</span>` : null}</div>
     <div class=${'progreso' + (ev.completa ? ' completo' : '')}><div style=${`width:${ev.cumplidos / ev.total * 100}%`}></div></div>
     ${tipoTxt && html`<p class="tenue">${tipoTxt}</p>`}

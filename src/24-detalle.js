@@ -128,7 +128,9 @@ function DetalleTarea({ t, ctx, editable, alCerrar, alAbrir }) {
       <${Checklist} titulo="Criterios de aceptación" idBase="cri" items=${t.criterios || []} editable=${editable}
         placeholder="Ej.: la alerta dice fecha y monto" alCambiar=${(v, que) => act({ criterios: v }, que)} />
       <${Checklist} titulo="Subtareas" idBase="sub" items=${t.subtareas || []} editable=${editable}
-        placeholder="Agregá un paso" alCambiar=${(v, que) => act({ subtareas: v }, que)} />
+        placeholder="Agregá un paso" alCambiar=${(v, que) => act({ subtareas: v }, que)} conPuntos=${Number(t.estimacion) >= 13} />
+
+      ${esTareaScrum(t) && (!hecha || t.dod || t.dodExcepcion) && html`<${SeccionDoD} key=${id} t=${{ ...t, id }} ctx=${ctx} editable=${editable} />`}
 
       <section class="seccion">
         <div class="seccion-cab"><h3>Depende de</h3>${pendientes.length > 0 && html`<span class="tag urgente"><${Icono} n="candado" t=${11} />Esperando ${pendientes.length}</span>`}</div>

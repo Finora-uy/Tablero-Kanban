@@ -47,7 +47,7 @@ function VistaScrum({ ctx, e, editable, alAbrir, alFiltrar }) {
     <${CalendarioScrum} ctx=${ctx} />
 
     ${ctx.sprints.length > 0
-      ? html`<${SprintsResumen} ctx=${ctx} puede=${puede} sel=${elegido && elegido.id} alElegir=${setSel} alFiltrar=${alFiltrar} />
+      ? html`<${SprintsResumen} ctx=${ctx} puede=${puede} editable=${editable} sel=${elegido && elegido.id} alElegir=${setSel} alFiltrar=${alFiltrar} alAbrir=${alAbrir} />
         <${PlanificacionScrum} ctx=${ctx} puede=${puede} alAbrir=${alAbrir} />
         ${elegido && html`<${Burndown} s=${elegido} ctx=${ctx} />`}`
       : html`<div class="vacio-vista"><${Icono} n="calendario" t=${28} /><p>Todavía no hay sprints.${puede ? ' Creá los 4 de 2 semanas con el botón de arriba, o armalos de a uno con la duración que quieras.' : ' Los crea el Scrum Master o el Product Owner.'}</p></div>`}
@@ -103,7 +103,7 @@ function CalendarioScrum({ ctx }) {
 }
 
 /* ----- Un resumen por sprint: duración, objetivo, capacidad y avance ----- */
-function SprintsResumen({ ctx, puede, sel, alElegir, alFiltrar }) {
+function SprintsResumen({ ctx, puede, editable, sel, alElegir, alFiltrar, alAbrir }) {
   const [borrar, setBorrar] = useState(null);
   return html`<section class="seccion">
     <div class="seccion-cab"><h3>Sprints</h3><span class="mono tenue">${ctx.sprints.length}</span></div>
@@ -127,6 +127,7 @@ function SprintsResumen({ ctx, puede, sel, alElegir, alFiltrar }) {
           <div><dt>Horas disponibles</dt><dd title=${cap.personas.filter(p => p.horas > 0).map(p => `${p.m.nombre}: ${horasTxt(p.horas)}`).join(' · ') || 'Nadie cargó su disponibilidad'}>${horasTxt(cap.horas)}</dd></div>
           ${velPrev != null && html`<div><dt>Velocidad anterior</dt><dd class=${sobre ? 'sc-alerta' : ''}>${puntosTxt(velPrev)}${sobre ? ' · lo supera' : ''}</dd></div>`}
         </dl>
+        <${DoDNivel} nivel="sprint" doc=${s} ctx=${ctx} editable=${editable} extra=${html`<${DeudaDoD} tareas=${r.tareas} ctx=${ctx} alAbrir=${alAbrir} />`} />
         <div class="fila">
           <button class="btn btn-chico" onClick=${() => alFiltrar({ etiquetas: [s.id] })}>Ver en el tablero</button>
           ${puede && (borrar === s.id

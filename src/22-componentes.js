@@ -202,7 +202,8 @@ function TextoEditable({ valor, editable, alGuardar, id }) {
     onBlur=${() => { foco.current = false; const x = v.trim(); if (x && x !== valor) alGuardar(x); else setV(valor); }}
     onKeyDown=${e => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') { e.stopPropagation(); setV(valor); setTimeout(() => e.target.blur()); } }} />`;
 }
-function Checklist({ titulo, items, alCambiar, editable, placeholder, idBase }) {
+// conPuntos: cada ítem lleva su estimación (para dividir una tarea de 13 puntos)
+function Checklist({ titulo, items, alCambiar, editable, placeholder, idBase, conPuntos }) {
   const [nuevo, setNuevo] = useState('');
   const hechos = items.filter(i => i.hecho).length;
   const agregar = () => {
@@ -218,6 +219,9 @@ function Checklist({ titulo, items, alCambiar, editable, placeholder, idBase }) 
       <input type="checkbox" id=${idBase + '-ck-' + it.id} checked=${it.hecho} disabled=${!editable} aria-label=${it.texto}
         onChange=${() => alCambiar(items.map(x => x.id === it.id ? { ...x, hecho: !x.hecho } : x), !it.hecho ? `completó «${it.texto}»` : null)} />
       <${TextoEditable} id=${idBase + '-tx-' + it.id} valor=${it.texto} editable=${editable} alGuardar=${v => alCambiar(items.map(x => x.id === it.id ? { ...x, texto: v } : x), null)} />
+      ${conPuntos && html`<select class="entrada ck-pts" id=${idBase + '-pts-' + it.id} aria-label=${'Puntos de ' + it.texto} value=${it.pts ? String(it.pts) : ''} disabled=${!editable}
+        onChange=${e => alCambiar(items.map(x => x.id === it.id ? { ...x, pts: e.target.value ? Number(e.target.value) : null } : x), null)}>
+        <option value="">Pts</option>${ESTIMACIONES.filter(n => n < 13).map(n => html`<option value=${String(n)}>${n} pts</option>`)}</select>`}
       ${editable && html`<button class="btn-icono chico" aria-label=${'Quitar ' + it.texto} onClick=${() => alCambiar(items.filter(x => x.id !== it.id), null)}><${Icono} n="cerrar" t=${14} /></button>`}
     </li>`)}</ul>`}
     ${editable && html`<div class="agregar-item">

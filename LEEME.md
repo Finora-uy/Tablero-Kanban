@@ -164,7 +164,7 @@ Cada tarea muestra en la sección **Código** sus ramas, PRs (con su estado de r
 
 Cada aviso se procesa una sola vez (se anota en `github_entregas`). Si uno falló, en **Recent Deliveries → Redeliver** se vuelve a procesar.
 
-## Scrum: sprints y Definition of Ready
+## Scrum: sprints, Definition of Ready y Definition of Done
 
 La pestaña **Scrum** tiene el calendario del 13/12 al 14/02, los sprints y la planificación. No hace falta tocar la base de datos: los sprints se guardan como un documento más.
 
@@ -175,8 +175,12 @@ La pestaña **Scrum** tiene el calendario del 13/12 al 14/02, los sprints y la p
 - **Ceremonias en el calendario:** planificación y refinamiento 1 el primer día; refinamiento 2 (SM y PO) a mitad del sprint; revisión y retrospectiva el último viernes.
 - **Columna «Listo»:** va entre «Por hacer» y «En curso». Solo el PO pasa una tarea ahí, y solo si cumple la DoR.
 - **Etiqueta Sprint:** no se tilda a mano. Se asigna desde Scrum (arrastrando o con «Sumar a…») o desde el campo **Sprint** del detalle, y solo la pone el SM o el PO. La tarea tiene que estar **Lista** (DoR completa + PO) o tener una **excepción** aprobada.
-- **Definition of Ready (v1.1, FIN-67):** en el detalle de cada tarea, 10 criterios con quién verifica cada uno. Algunos se comprueban solos (estimación, criterios de aceptación cargados, responsable, RF y MoSCoW); el resto se tilda y queda registrado quién y cuándo. Las investigaciones (spike) y los bugs tienen su propia lista corta.
+- **Definition of Ready (v1.1, FIN-67):** en el detalle de cada tarea, 10 criterios con quién verifica cada uno. Algunos se comprueban solos (estimación, criterios de aceptación cargados, responsable, RF y MoSCoW); el resto se tilda y queda registrado quién y cuándo. Las investigaciones (spike) y los bugs tienen su propia lista corta. Un ítem de 13 puntos necesita al menos 2 subtareas, cada una con sus puntos.
 - **Excepción:** se pide con qué falta, quién lo resuelve y el plazo; entra cuando el SM y el PO dan su acuerdo, cada uno desde su cuenta. Queda en el historial, se ve en la tarjeta y, si el plazo vence sin resolverse, Scrum la marca en rojo.
+- **Definition of Done, nivel A (v1.2, FIN-66):** en el detalle de cada tarea de Scrum, 10 criterios. Sin cumplirlos no pasa a «Hecho». Los marcan los responsables de la tarea, salvo **Revisión** y **Criterios de aceptación**, que marca alguien que no sea responsable (si todo el equipo es responsable, cualquiera). Cada criterio admite «No aplica», con el motivo. **Seguimiento** además exige horas registradas y puntos (los spikes no llevan puntos). No se aplica hacia atrás a lo que ya estaba en «Hecho».
+- **Excepción de DoD:** motivo, tarea que lo salda y acta del acuerdo del equipo; la aprueban el SM y el PO. Vale solo para los criterios que faltaban al pedirla y aparece en la tarjeta del sprint, para la retrospectiva.
+- **Niveles B y C:** el B es una lista en cada tarjeta de sprint (la marca quien tiene el rol **SQA**) y el C una lista en cada hito que no sea de tipo Sprint (la marca el **Gerente de proyecto**). Son informativas: no bloquean nada. Si nadie tiene el rol, las marca cualquiera.
+- **Pendiente de acuerdo:** los suplentes de revisión de la sección 06 de la DoD no están programados (los suplentes del tablero son los de SM y PO).
 
 ## Cosas a saber
 
