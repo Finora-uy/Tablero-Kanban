@@ -57,6 +57,7 @@ git push -u origin main
 2. En Supabase, abrí **SQL Editor → New query**.
 3. Pegá todo el contenido de [`supabase/esquema.sql`](supabase/esquema.sql) y tocá **Run**.
    Tiene que decir *Success*.
+4. Para el planning poker, hacé lo mismo con [`supabase/poker.sql`](supabase/poker.sql) (en una consulta nueva).
 
 ### 5. Configurar el login en Supabase
 
@@ -190,6 +191,22 @@ La pestaña **Scrum** tiene el calendario del 13/12 al 14/02, los sprints y la p
 - **Niveles B y C:** el B es una lista en cada tarjeta de sprint (la marca quien tiene el rol **SQA**) y el C una lista en cada hito que no sea de tipo Sprint (la marca el **Gerente de proyecto**). Son informativas: no bloquean nada. Si nadie tiene el rol, las marca cualquiera.
 - **Pendiente de acuerdo:** los suplentes de revisión de la sección 06 de la DoD no están programados (los suplentes del tablero son los de SM y PO).
 
+## Planning poker
+
+La pestaña **Planning poker** (solo en la web) sirve para estimar en la primera reunión de cada sprint. Cada uno vota desde su compu mientras hablan por videollamada, y la estimación queda guardada en la tarea sin pasos manuales. Necesita haber corrido [`supabase/poker.sql`](supabase/poker.sql) una vez.
+
+1. **Preparación:** se elige el sprint, quiénes votan y las tareas. Solo entran las que cumplen la DoR salvo la estimación (que sale del poker) o tienen una excepción aprobada. El PO define el orden. La sesión puede quedar armada de antes.
+2. **Sala previa:** objetivo del sprint, tareas y quién está conectado. «Comenzar» abre la primera tarea.
+3. **Votación:** tras la lectura se inicia el reloj (15 s, se puede cambiar). Cartas 1, 2, 3, 5, 8, 13, «?» y ☕; un punto es una hora. Solo se ve quién ya votó.
+4. **Revelado:** con todos los votos o al terminar el reloj. Se guarda la estimación o se debate 1 minuto y se vuelve a votar, según las reglas del equipo (primera y segunda ronda). Con ☕ hay una pausa de 3 minutos, o hasta que alguien toque «Volver a planificación».
+5. **Guardado:** la tarea recibe la estimación y la etiqueta del sprint juntas. Si con eso cumple la DoR, queda **Lista**. Las de 13 quedan marcadas «Dividir»: al dividirlas en subtareas con puntos, esos puntos reemplazan los 13 en la capacidad.
+6. **Avance y resumen:** a los 5 segundos pasa a la tarea siguiente (se puede pausar). Al final: horas estimadas, pendientes, cards en 13, responsables y la carga de cada uno contra su disponibilidad.
+
+- **Controles:** iniciar el reloj, pausar el avance, repetir, posponer y volver a la tarea anterior. Los usa el SM o su suplente por acuerdo del equipo: el sistema no los bloquea por rol.
+- **Lo que cuida la base de datos:** el reloj lo fija el servidor y rechaza los votos fuera de plazo; los votos no se pueden leer hasta el revelado (cada uno ve solo el suyo); el último voto y el fin del reloj no dan dos resultados; y si falla el guardado en la tarea, la sesión no avanza.
+- **Reconexión:** si alguien recarga o se le corta la conexión, al volver ve la sesión donde está, con su voto.
+- **Historial:** las sesiones cerradas quedan abajo, con cada ronda, quién votó qué y quién no llegó a votar. Sirven para comparar después lo estimado con las horas reales; no para evaluar personas.
+
 ## Cosas a saber
 
 - **Si nadie entra en 7 días, Supabase pausa el proyecto.**
@@ -213,8 +230,10 @@ src/                    piezas del tablero (se unen en un solo HTML)
   1x-*.css              estilos (13-login.css es solo de la web)
   20-28-*.js            interfaz y lógica compartidas
   29-arranque-claude.js arranque del Artifact de Claude
-  30-32-*.js            versión web: Supabase, login y arranque
+  30-32-*.js            versión web: Supabase, login, planning poker y arranque
+  18-poker.css          estilos del planning poker (solo web)
 supabase/esquema.sql    tablas, reglas de acceso y funciones
+supabase/poker.sql      planning poker: sesiones, rondas, votos y funciones
 build.mjs               arma dist/index.html (lo corre Vercel)
 armar.sh                arma finora-tablero.html (Artifact de Claude)
 ```

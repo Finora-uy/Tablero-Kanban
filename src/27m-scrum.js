@@ -315,17 +315,22 @@ function capacidadSprint(s, ctx) {
   });
   return { personas, horas: personas.reduce((a, p) => a + p.horas, 0) };
 }
+// Un ítem de 13 ya dividido cuenta los puntos de sus subtareas, que reemplazan a los 13 (no se cuentan dos veces)
+const ptsSubtareas = t => (t.subtareas || []).filter(x => Number(x.pts) > 0);
+const puntosTarea = t => { const n = Number(t.estimacion) || 0; const subs = ptsSubtareas(t); return n >= 13 && subs.length ? subs.reduce((a, x) => a + Number(x.pts), 0) : n; };
+// Salió 13 en el planning poker y todavía no se dividió en al menos 2 subtareas con puntos
+const porDividir = t => !!t.paraRevisar && Number(t.estimacion) >= 13 && ptsSubtareas(t).length < 2;
 function resumenSprint(s, ctx) {
   const tareas = ctx.tareas.filter(t => !t.archivada && (t.etiquetas || []).includes(s.id));
   const hechas = tareas.filter(t => esHecha(t, ctx));
-  const pts = l => l.reduce((a, t) => a + (Number(t.estimacion) || 0), 0);
+  const pts = l => l.reduce((a, t) => a + puntosTarea(t), 0);
   return { tareas, hechas, puntos: pts(tareas), puntosHechos: pts(hechas), sinEstimar: tareas.filter(t => !tieneEstimacion(t)).length };
 }
 function datosBurndown(s, ctx) {
   const { tareas, puntos } = resumenSprint(s, ctx);
   const dias = [];
   for (let d = s.inicio; d <= s.fin; d = sumarDias(d, 1)) dias.push(d);
-  const cierres = tareas.filter(t => esHecha(t, ctx) && t.terminadaEn).map(t => ({ dia: isoDe(new Date(t.terminadaEn)), pts: Number(t.estimacion) || 0 }));
+  const cierres = tareas.filter(t => esHecha(t, ctx) && t.terminadaEn).map(t => ({ dia: isoDe(new Date(t.terminadaEn)), pts: puntosTarea(t) }));
   return {
     total: puntos,
     puntos: dias.map((fecha, i) => ({

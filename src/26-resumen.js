@@ -230,7 +230,7 @@ function VistaActividad({ ctx, alAbrir }) {
       <ul class="act-lista">${d.eventos.map((ev, i) => {
         const persona = ev.quien ? ctx.integrantes.get(ev.quien) : null;
         // Lo que movió GitHub: a nombre del integrante que hizo la rama o el PR, si cargó su usuario
-        const m = ev.por === 'github' ? (persona ? { ...persona, nombre: persona.nombre + ' vía GitHub' } : { nombre: 'GitHub', color: 'pizarra' }) : persona;
+        const m = ev.por === 'poker' ? { nombre: 'Planning poker', color: 'pizarra' } : ev.por === 'github' ? (persona ? { ...persona, nombre: persona.nombre + ' vía GitHub' } : { nombre: 'GitHub', color: 'pizarra' }) : persona;
         return html`<li class="act-item" key=${i}>
           <${Avatar} m=${m} t=${26} />
           <p class="texto"><strong>${m ? m.nombre : 'Alguien'}</strong> ${ev.que === 'creó la tarea' ? 'creó' : ev.que} · <button onClick=${() => alAbrir(ev.t.id)}>${codigo(ev.t, ctx)}</button> ${ev.t.titulo}

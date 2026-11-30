@@ -33,7 +33,7 @@ function Cabecera({ ctx, e, vista, setVista, editable, alModal, alCambiarYo, alA
       </div>
     </div>
     <nav class="pestanas" aria-label="Vistas">
-      ${VISTAS.map((v, i) => html`<button key=${v.id} class="pestana" aria-current=${vista === v.id ? 'page' : null} title=${`${v.nombre} (${i + 1})`} onClick=${() => setVista(v.id)}>${v.nombre}</button>`)}
+      ${vistasActivas().map((v, i) => html`<button key=${v.id} class="pestana" aria-current=${vista === v.id ? 'page' : null} title=${`${v.nombre} (${i + 1})`} onClick=${() => setVista(v.id)}>${v.nombre}</button>`)}
     </nav>
   </header>`;
 }
@@ -121,7 +121,7 @@ const ENLACE_TAREA = ENLACE.get('tarea');
 const ENLACE_AL_TABLERO = !!ENLACE_TAREA || ENLACE.get('vista') === 'tablero';
 function App() {
   const e = useEstado();
-  const [vista, setVistaS] = useState(() => { const v = ENLACE_AL_TABLERO ? 'tablero' : leer('finora-vista'); return VISTAS.some(x => x.id === v) ? v : 'tablero'; });
+  const [vista, setVistaS] = useState(() => { const v = ENLACE_AL_TABLERO ? 'tablero' : leer('finora-vista'); return vistasActivas().some(x => x.id === v) ? v : 'tablero'; });
   const [filtros, setFiltrosS] = useState(cargarFiltros);
   const [carril, setCarrilS] = useState(() => { const c = leer('finora-carril'); return CARRILES.some(x => x.id === c) ? c : 'ninguno'; });
   const [abierta, setAbierta] = useState(ENLACE_TAREA);
@@ -182,7 +182,7 @@ function App() {
     }
     else if (k === '?') setModal({ tipo: 'ayuda' });
     else if (k === 'm' || k === 'M') setFiltros({ ...filtros, mias: !filtros.mias });
-    else if (/^[1-9]$/.test(k)) setVista(VISTAS[Number(k) - 1].id);
+    else if (/^[1-9]$/.test(k)) setVista(vistasActivas()[Number(k) - 1].id);
   };
   useEffect(() => {
     const f = ev => teclas.current(ev);
@@ -228,6 +228,8 @@ function App() {
     cuerpo = html`<${VistaDisponibilidad} ctx=${ctx} editable=${editable} />`;
   } else if (vista === 'scrum') {
     cuerpo = html`<${VistaScrum} ctx=${ctx} e=${e} editable=${editable} alAbrir=${setAbierta} alFiltrar=${filtrarPor} />`;
+  } else if (vista === 'poker' && extensiones.VistaPoker) {
+    cuerpo = html`<${extensiones.VistaPoker} ctx=${ctx} e=${e} editable=${editable} alAbrir=${setAbierta} />`;
   } else if (vista === 'lider') {
     cuerpo = html`<${PanelLider} ctx=${ctx} alAbrir=${setAbierta} />`;
   } else if (vista === 'horas') {

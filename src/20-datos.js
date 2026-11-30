@@ -98,8 +98,10 @@ const ESTIMACIONES = [1, 2, 3, 5, 8, 13];
 const VISTAS = [
   { id: 'tablero', nombre: 'Tablero' }, { id: 'lista', nombre: 'Lista' }, { id: 'calendario', nombre: 'Calendario' },
   { id: 'hitos', nombre: 'Hitos' }, { id: 'roadmap', nombre: 'Roadmap' }, { id: 'resumen', nombre: 'Resumen' }, { id: 'equipo', nombre: 'Equipo' },
-  { id: 'horas', nombre: 'Horas' }, { id: 'disponibilidad', nombre: 'Disponibilidad' }, { id: 'lider', nombre: 'Panel de Líder' }, { id: 'scrum', nombre: 'Scrum' }, { id: 'actividad', nombre: 'Actividad' },
+  { id: 'horas', nombre: 'Horas' }, { id: 'disponibilidad', nombre: 'Disponibilidad' }, { id: 'lider', nombre: 'Panel de Líder' }, { id: 'scrum', nombre: 'Scrum' }, { id: 'poker', nombre: 'Planning poker', web: 'VistaPoker' }, { id: 'actividad', nombre: 'Actividad' },
 ];
+// Las vistas con `web` existen solo si esa versión las trae (por ejemplo, el planning poker necesita la base de datos)
+const vistasActivas = () => VISTAS.filter(v => !v.web || extensiones[v.web]);
 // Prioridad de las cards en Scrum (MoSCoW)
 const MOSCOW = [
   { id: 'must', nombre: 'Must', desc: 'Imprescindible' }, { id: 'should', nombre: 'Should', desc: 'Importante' },
