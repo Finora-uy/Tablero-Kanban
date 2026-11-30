@@ -131,6 +131,14 @@ Cada tarea muestra en la sección **Código** sus ramas, PRs (con su estado de r
 - **Cuerpo del PR:** una línea `Refs: FIN-12` (puede tener varias tareas: `Refs: FIN-12, FIN-13`).
 - No se usa el título del PR ni el mensaje de los commits.
 
+Reglas del repo (no las controla el tablero, pero conviene cumplirlas):
+
+- **Nombre de la rama:** `tipo/fin-n-descripcion`, en minúsculas, con guiones y sin tildes ni ñ. Tipos válidos: `feature/`, `fix/`, `docs/` y `hotfix/`. El nombre que sugiere la sección **Código** ya sigue esta regla.
+- **Título del PR:** `tipo(ámbito): descripción`, en español, en minúscula y sin punto final. Es un check obligatorio (`titulo-pr`).
+- **Cuerpo del PR:** se usa la plantilla, que incluye la línea `Refs:` y la declaración de uso de IA.
+- **Aprobaciones:** a `develop` se entra con 1 y a `main` con 2.
+- **CI:** mientras GitHub Actions siga bloqueado por la facturación de la organización, todos los PRs van a mostrar *CI falló* aunque el código esté bien.
+
 **Usuario de GitHub de cada integrante:** cada uno lo carga en **Equipo → ⚙ (editar)**, en *Usuario de GitHub* (se puede pegar el link del perfil). Así, en la sección **Código** aparece su nombre en vez del @usuario, y en el historial queda, por ejemplo, *Emi vía GitHub* en lugar de *GitHub*. Dos integrantes no pueden tener el mismo usuario.
 
 **Qué hace solo:**

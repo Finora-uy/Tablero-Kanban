@@ -163,11 +163,12 @@ function InsigniaPr({ t }) {
     ${ci && ci.estado === 'falla' && html`<span class="t-pr alta" title="Falló el CI del PR"><${Icono} n="cerrar" t=${12} />CI falló</span>`}`;
 }
 
-// Nombre de rama sugerido según la convención: tipo/fin-n-descripcion
+// Nombre de rama sugerido según la convención: tipo/fin-n-descripcion, en minúsculas, sin tildes ni ñ
+// (tipos válidos: feature, fix, docs y hotfix; hotfix lo elige quien la crea)
 function ramaSugerida(t, ctx) {
   const desc = normalizar(t.titulo).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   const corta = desc.length > 40 ? desc.slice(0, 40).replace(/-[^-]*$/, '') : desc;
-  return `${t.tipo === 'bug' ? 'fix' : 'feature'}/${ctx.prefijo.toLowerCase()}-${t.numero}${corta ? '-' + corta : ''}`;
+  return `${t.tipo === 'bug' ? 'fix' : t.tipo === 'doc' ? 'docs' : 'feature'}/${ctx.prefijo.toLowerCase()}-${t.numero}${corta ? '-' + corta : ''}`;
 }
 
 function CodigoDeTarea({ t, ctx }) {
