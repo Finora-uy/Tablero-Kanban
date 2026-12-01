@@ -8,13 +8,13 @@
 //   - el cuerpo del PR: la línea `Refs: FIN-n` (puede tener varias: `Refs: FIN-12, FIN-13`)
 //   No se usa el título del PR ni el mensaje del commit (con squash puede no venir).
 //
-// Variables en Vercel: GITHUB_WEBHOOK_SECRET, SUPABASE_SERVICE_ROLE_KEY (+ NEXT_PUBLIC_SUPABASE_URL)
-// Opcional: GITHUB_REPO, si algún día cambia el repo del producto.
+// Variables en Vercel: GITHUB_WEBHOOK_SECRET, GITHUB_REPO, SUPABASE_SERVICE_ROLE_KEY (+ NEXT_PUBLIC_SUPABASE_URL)
+// Obligatoria: GITHUB_REPO, el repo del producto en formato dueño/repo (ej.: mi-org/mi-producto).
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { waitUntil } from '@vercel/functions';
 
 // Solo se aceptan avisos del repo del producto (no del repo del tablero ni de otro)
-const repoEsperado = () => (process.env.GITHUB_REPO || 'IngSoft-ProyectoGrado/Finora').toLowerCase();
+const repoEsperado = () => (process.env.GITHUB_REPO || '').trim().toLowerCase();
 
 const COLUMNAS_BASE = [{ id: 'ideas', nombre: 'Ideas' }, { id: 'por-hacer', nombre: 'Por hacer' }, { id: 'en-curso', nombre: 'En curso' }, { id: 'revision', nombre: 'En revisión' }, { id: 'hecho', nombre: 'Hecho', final: true }];
 const MAX_HISTORIAL = 40;
@@ -304,6 +304,7 @@ export async function POST(request) {
   const cuerpo = Buffer.from(await request.arrayBuffer());
   if (!firmaValida(cuerpo, request.headers.get('x-hub-signature-256'), secreto)) return json(401, { error: 'Firma inválida.' });
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY || !urlBase()) return json(500, { error: 'Faltan variables de Supabase en Vercel.' });
+  if (!repoEsperado()) return json(500, { error: 'Falta la variable GITHUB_REPO en Vercel (formato dueño/repo).' });
 
   const evento = request.headers.get('x-github-event') || '';
   const entrega = request.headers.get('x-github-delivery') || '';

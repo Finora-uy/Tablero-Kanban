@@ -1,10 +1,10 @@
 # Plan: integración del tablero con GitHub
 
-Para: SCM · Alcance: un solo repositorio, el del producto: [`IngSoft-ProyectoGrado/Finora`](https://github.com/IngSoft-ProyectoGrado/Finora). El tablero vive en otro repo (`Finora-uy/Tablero-Kanban`) y solo recibe los avisos. · Sin historial previo que importar (todavía no hay desarrollo).
+Para: SCM · Alcance: un solo repositorio, el del producto (se indica en la variable `GITHUB_REPO`). El tablero vive en otro repo y solo recibe los avisos. · Sin historial previo que importar (todavía no hay desarrollo).
 
 ## 0. Antes de empezar (bloqueante)
 
-Confirmar con Nico que el repositorio permite crear webhooks. ORT ya nos bloqueó otras funciones, así que hay que verificarlo antes de construir nada. Si no se puede, el plan se replantea (por ejemplo, GitHub Actions que llamen al endpoint).
+Confirmar que el repositorio permite crear webhooks (si la organización bloquea funciones, hay que verificarlo antes de construir nada). Si no se puede, el plan se replantea (por ejemplo, GitHub Actions que llamen al endpoint).
 
 ## 1. Convención de vínculo
 
@@ -20,7 +20,7 @@ Confirmar con Nico que el repositorio permite crear webhooks. ORT ya nos bloque�
 
 Endpoint nuevo: `api/github-webhook.js` (Vercel).
 
-- **Repo:** solo se aceptan avisos de `IngSoft-ProyectoGrado/Finora`; los de cualquier otro repo se ignoran (se puede cambiar con la variable `GITHUB_REPO`).
+- **Repo:** solo se aceptan avisos del repo indicado en la variable `GITHUB_REPO` (obligatoria); los de cualquier otro repo se ignoran.
 - **Firma:** se valida `X-Hub-Signature-256` sobre el cuerpo **sin parsear**, con comparación de tiempo constante. El secreto vive solo en variables de entorno de Vercel (`GITHUB_WEBHOOK_SECRET`).
 - **Supabase:** la clave de servicio se usa solo en el servidor. Los datos van en una **tabla** nueva (no en la colección `docs`).
 - **Deduplicación** por `X-GitHub-Delivery`.
@@ -64,8 +64,8 @@ Solo si sobra tiempo: releases y tags; alerta de tarea sin código (solo para ta
 **Desarrollo**: endpoint, tabla en Supabase, pestaña "Código", insignias, panel y estados automáticos.
 
 **SCM (a mano)**
-1. Confirmar con Nico que se puede crear el webhook (sección 0).
-2. Crear el webhook en el repo `IngSoft-ProyectoGrado/Finora` (Settings → Webhooks) apuntando al endpoint, formato JSON, con los eventos de la sección 2.
+1. Confirmar que se puede crear el webhook (sección 0).
+2. Crear el webhook en el repo del producto (Settings → Webhooks) apuntando al endpoint, formato JSON, con los eventos de la sección 2.
 3. Generar el secreto y cargarlo en Vercel (`GITHUB_WEBHOOK_SECRET`); el mismo valor va en el webhook.
 4. Activar protección de `main` (PR obligatorio, CI en verde).
 5. Hacer cumplir la convención de ramas y la línea `Refs: FIN-n` en el cuerpo del PR (conviene una plantilla de PR).

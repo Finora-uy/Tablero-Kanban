@@ -2,7 +2,7 @@
 
 Tablero Kanban del equipo de Finora (proyecto final, Universidad ORT Uruguay).
 
-- **Dónde vive:** en internet, en `https://tablero-kanban-beryl.vercel.app`.
+- **Dónde vive:** en internet, en la URL de tu proyecto en Vercel (por ejemplo `https://TU-PROYECTO.vercel.app`).
 - **Quién entra:** cada integrante, con su email y contraseña.
 - **Tiempo real:** todos ven los cambios al instante.
 
@@ -41,7 +41,7 @@ git push -u origin main
 1. Entrá a <https://vercel.com> y creá una cuenta con **Continue with GitHub**. Elegí el plan **Hobby**.
 2. Tocá **Add New… → Project**, elegí `tablero-finora` y tocá **Import**.
 3. No cambies nada: el archivo `vercel.json` ya dice cómo armarla. Tocá **Deploy**.
-4. Anotá el link que te da (por ejemplo `https://tablero-kanban-beryl.vercel.app`).
+4. Anotá el link que te da (por ejemplo `https://TU-PROYECTO.vercel.app`).
    Todavía funciona en **modo local**, porque falta la base de datos.
 
 ### 3. Crear la base de datos desde Vercel
@@ -62,8 +62,8 @@ git push -u origin main
 ### 5. Configurar el login en Supabase
 
 1. Andá a **Authentication → URL Configuration**:
-   - En **Site URL**, poné tu link de Vercel: `https://tablero-kanban-beryl.vercel.app`.
-   - En **Redirect URLs**, agregá `https://tablero-kanban-beryl.vercel.app/**`.
+   - En **Site URL**, poné tu link de Vercel: `https://TU-PROYECTO.vercel.app`.
+   - En **Redirect URLs**, agregá `https://TU-PROYECTO.vercel.app/**`.
 2. Andá a **Authentication → Sign In / Providers → Email** y dejá activado **Confirm email**.
    Es importante: así nadie puede crear una cuenta con el email de otro.
 
@@ -124,7 +124,7 @@ Usa las mismas variables de arriba y suma una:
 
 ## Integración con GitHub (opcional)
 
-Cada tarea muestra en la sección **Código** sus ramas, PRs (con su estado de revisión) y commits del repo del producto, [`IngSoft-ProyectoGrado/Finora`](https://github.com/IngSoft-ProyectoGrado/Finora). Solo se aceptan avisos de ese repo; si algún día cambia, se configura con la variable `GITHUB_REPO` (formato `dueño/repo`). Lo recibe el servicio `api/github-webhook.js` cuando GitHub avisa, y lo guarda en las tablas `github_*` de Supabase. Detalle del plan: [`docs/plan-integracion-github.md`](docs/plan-integracion-github.md).
+Cada tarea muestra en la sección **Código** sus ramas, PRs (con su estado de revisión) y commits del repo del producto, el que indiques en la variable `GITHUB_REPO` (formato `dueño/repo`, obligatoria). Solo se aceptan avisos de ese repo. Lo recibe el servicio `api/github-webhook.js` cuando GitHub avisa, y lo guarda en las tablas `github_*` de Supabase. Detalle del plan: [`docs/plan-integracion-github.md`](docs/plan-integracion-github.md).
 
 **Convención para que una tarea quede vinculada:**
 
@@ -138,9 +138,9 @@ Reglas del repo (no las controla el tablero, pero conviene cumplirlas):
 - **Título del PR:** `tipo(ámbito): descripción`, en español, en minúscula y sin punto final. Es un check obligatorio (`titulo-pr`).
 - **Cuerpo del PR:** se usa la plantilla, que incluye la línea `Refs:` y la declaración de uso de IA.
 - **Aprobaciones:** a `develop` se entra con 1 y a `main` con 2.
-- **CI:** mientras GitHub Actions siga bloqueado por la facturación de la organización, todos los PRs van a mostrar *CI falló* aunque el código esté bien.
+- **CI:** si GitHub Actions está bloqueado (por ejemplo, por la facturación de la organización), todos los PRs van a mostrar *CI falló* aunque el código esté bien.
 
-**Usuario de GitHub de cada integrante:** cada uno lo carga en **Equipo → ⚙ (editar)**, en *Usuario de GitHub* (se puede pegar el link del perfil). Así, en la sección **Código** aparece su nombre en vez del @usuario, y en el historial queda, por ejemplo, *Emi vía GitHub* en lugar de *GitHub*. Dos integrantes no pueden tener el mismo usuario.
+**Usuario de GitHub de cada integrante:** cada uno lo carga en **Equipo → ⚙ (editar)**, en *Usuario de GitHub* (se puede pegar el link del perfil). Así, en la sección **Código** aparece su nombre en vez del @usuario, y en el historial queda, por ejemplo, *Ana vía GitHub* en lugar de *GitHub*. Dos integrantes no pueden tener el mismo usuario.
 
 **Qué hace solo:**
 
@@ -160,12 +160,12 @@ Reglas del repo (no las controla el tablero, pero conviene cumplirlas):
 
 **Puesta en marcha:**
 
-1. Confirmar con Nico que el repo `IngSoft-ProyectoGrado/Finora` permite crear webhooks (hace falta ser admin del repo o de la organización).
+1. Confirmar que el repo del producto permite crear webhooks (hace falta ser admin del repo o de la organización).
 2. Volver a correr [`supabase/esquema.sql`](supabase/esquema.sql) en el SQL Editor. No borra nada: solo suma las tablas de GitHub.
-3. Generar un secreto largo y al azar y cargarlo en Vercel como `GITHUB_WEBHOOK_SECRET` (*Production*, *Sensitive*). También hace falta `SUPABASE_SERVICE_ROLE_KEY` (la misma de los recordatorios).
+3. Generar un secreto largo y al azar y cargarlo en Vercel como `GITHUB_WEBHOOK_SECRET` (*Production*, *Sensitive*). También hacen falta `GITHUB_REPO` (el repo del producto, formato `dueño/repo`) y `SUPABASE_SERVICE_ROLE_KEY` (la misma de los recordatorios).
 4. Volver a publicar.
-5. En GitHub, en el repo `IngSoft-ProyectoGrado/Finora` (no en el del tablero): **Settings → Webhooks → Add webhook**:
-   - **Payload URL:** `https://tablero-kanban-beryl.vercel.app/api/github-webhook`.
+5. En GitHub, en el repo del producto (no en el del tablero): **Settings → Webhooks → Add webhook**:
+   - **Payload URL:** `https://TU-PROYECTO.vercel.app/api/github-webhook`.
    - **Content type:** `application/json`.
    - **Secret:** el mismo valor de `GITHUB_WEBHOOK_SECRET`.
    - **Events:** *Let me select individual events* → **Branch or tag creation**, **Branch or tag deletion**, **Pushes**, **Pull requests**, **Pull request reviews**, **Workflow runs**.

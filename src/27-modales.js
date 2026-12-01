@@ -49,7 +49,7 @@ function problemaGithub(texto, id, ctx) {
 }
 function CampoGithub({ idCampo, valor, alCambiar, gh }) {
   return html`<div class="campo"><label for=${idCampo}>Usuario de GitHub (opcional)</label>
-    <input class="entrada" id=${idCampo} type="text" maxlength="100" autocomplete="off" spellcheck="false" placeholder="Ej.: emi-vanzini" value=${valor} onInput=${ev => alCambiar(ev.target.value)} aria-invalid=${gh.error ? 'true' : 'false'} aria-describedby=${idCampo + '-ayuda'} />
+    <input class="entrada" id=${idCampo} type="text" maxlength="100" autocomplete="off" spellcheck="false" placeholder="Ej.: mi-usuario" value=${valor} onInput=${ev => alCambiar(ev.target.value)} aria-invalid=${gh.error ? 'true' : 'false'} aria-describedby=${idCampo + '-ayuda'} />
     <p id=${idCampo + '-ayuda'} class="tenue" style=${'font-size:12.5px;margin-top:4px' + (gh.error ? ';color:var(--red-text)' : '')}>${gh.error || 'Así el tablero te reconoce en las ramas, commits y PRs del repo. Podés pegar el link de tu perfil.'}</p></div>`;
 }
 
@@ -78,7 +78,7 @@ function ModalSumate({ ctx, e, alCerrar }) {
       <div class="lista-miembros">${libres.map(m => html`<button key=${m.id} class="chip-btn" onClick=${async () => { await acciones.soyYo(m.id); avisar(`Hola, ${m.nombre}.`); alCerrar(false); }}><${Avatar} m=${m} t=${22} />${m.nombre}</button>`)}</div>
       <p class="tenue" style="font-size:12.5px">O creá tu perfil:</p></div>`}
     <div class="campo"><label for="su-nombre">Nombre o apodo</label>
-      <input class="entrada" id="su-nombre" data-foco type="text" maxlength="40" placeholder="Ej.: Emi" value=${nombre} onInput=${ev => setNombre(ev.target.value)} onKeyDown=${ev => { if (ev.key === 'Enter') sumarme(); }} /></div>
+      <input class="entrada" id="su-nombre" data-foco type="text" maxlength="40" placeholder="Ej.: Ana" value=${nombre} onInput=${ev => setNombre(ev.target.value)} onKeyDown=${ev => { if (ev.key === 'Enter') sumarme(); }} /></div>
     <div class="campo"><label for="su-rol">Rol en el proyecto</label>
       <input class="entrada" id="su-rol" type="text" list="roles-sugeridos" maxlength="40" placeholder="Ej.: Datos" value=${rol} onInput=${ev => setRol(ev.target.value)} />
       <datalist id="roles-sugeridos">${ROLES.map(r => html`<option value=${r}></option>`)}</datalist></div>

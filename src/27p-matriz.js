@@ -147,7 +147,7 @@ async function armarExcelMatriz(ctx) {
   try { logo = xlLogo(); } catch (err) { console.warn('El Excel sale sin logo', err); }
   const m = calcularMatriz(ctx);
   const quien = ctx.yo ? ` por ${nombreDe(ctx.yo, ctx)}` : '';
-  const subtitulo = `${m.requisitos.length} requisito${m.requisitos.length === 1 ? '' : 's'} · ${m.tareas} tarea${m.tareas === 1 ? '' : 's'} · repo IngSoft-ProyectoGrado/Finora`;
+  const subtitulo = `${m.requisitos.length} requisito${m.requisitos.length === 1 ? '' : 's'} · ${m.tareas} tarea${m.tareas === 1 ? '' : 's'}`;
   const derecha = `Generado el ${fechaNum(ctx.hoy)}${quien}`;
   xlMatriz(libro, m, ctx, logo, subtitulo, derecha);
   xlPorRequisito(libro, m, ctx, logo, subtitulo, derecha);

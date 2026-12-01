@@ -5,7 +5,7 @@
 const COMMITS_VISIBLES = 5;
 
 /* Usuario de GitHub de cada integrante (campo `github` del perfil) */
-// Acepta "emi", "@emi" o el link del perfil (https://github.com/emi) y devuelve "emi"
+// Acepta "ana", "@ana" o el link del perfil (https://github.com/ana) y devuelve "ana"
 function limpiarLoginGithub(texto) {
   return String(texto || '').trim().replace(/^https?:\/\/(www\.)?github\.com\//i, '').replace(/^@/, '').split(/[/?#]/)[0].trim();
 }
