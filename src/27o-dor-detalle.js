@@ -39,6 +39,7 @@ function CampoDoR({ valor, alGuardar, id, area, placeholder, editable, etiqueta 
 // Lo que cada criterio muestra además de su texto: campos para completar o información útil para quien verifica
 function ExtraCriterio({ c, t, ctx, editable, act }) {
   const sub = (campo, clave) => v => act({ [campo]: { ...(t[campo] || {}), [clave]: v } });
+  if (c.id === 'valor') return html`<p class="sc-info">Requerimiento: ${(t.rf || '').trim() || 'sin cargar'} · MoSCoW: ${MOSCOW_POR_ID[t.moscow] ? MOSCOW_POR_ID[t.moscow].nombre : 'sin cargar'}</p>`;
   if (c.id === 'demo') return html`<${CampoDoR} id="dor-demo" etiqueta="Cómo se muestra en la revisión" placeholder="Ej.: se abre el Excel de ejemplo y se ve la alerta con fecha y monto" valor=${t.demo} editable=${editable} alGuardar=${v => act({ demo: v }, 'definió cómo se muestra en la revisión')} area />`;
   if (c.id === 'pregunta') return html`<${CampoDoR} id="dor-pregunta" etiqueta="Pregunta" placeholder="¿Qué queremos averiguar?" valor=${(t.spike || {}).pregunta} editable=${editable} alGuardar=${sub('spike', 'pregunta')} area />`;
   if (c.id === 'tiempo') return html`<${CampoDoR} id="dor-tiempo" etiqueta="Tiempo máximo" placeholder="Ej.: 8 h" valor=${(t.spike || {}).tiempo} editable=${editable} alGuardar=${sub('spike', 'tiempo')} />`;

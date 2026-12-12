@@ -21,7 +21,8 @@ function Tarjeta({ t, ctx, oculta, editable, alAbrir, alBajar, alTecla, alMenuCo
   const exc = !hecha && excepcionAprobada(t) && !t.dorExcepcion.resueltaEn ? (excepcionVencida(t, ctx.hoy) ? 'vencida' : 'activa') : null;
   const pr = prDeTarea(t.numero);
   const dividir = !hecha && porDividir(t);
-  const tieneMeta = t.vence || items.length || nCom || t.estimacion || pideOk || aRever || t.moscow || exc || pr || dividir;
+  const rf = (t.rf || '').trim();
+  const tieneMeta = t.vence || items.length || nCom || t.estimacion || pideOk || aRever || t.moscow || rf || exc || pr || dividir;
   return html`<article class=${cls} data-tarea=${t.id} tabindex="0" role="button"
       aria-label=${`${cod}: ${t.titulo}. ${ctx.colPorId.get(t.columna)?.nombre || ''}${bloq ? '. Bloqueada' : ''}`}
       onPointerDown=${ev => alBajar(ev, t)} onClick=${() => alAbrir(t.id)} onKeyDown=${ev => alTecla(ev, t)} onContextMenu=${alMenuContexto}>
@@ -43,6 +44,7 @@ function Tarjeta({ t, ctx, oculta, editable, alAbrir, alBajar, alTecla, alMenuCo
         ${nCom > 0 && html`<span class="t-dato" title=${nCom === 1 ? '1 comentario' : nCom + ' comentarios'}><${Icono} n="comentario" t=${13} />${nCom}</span>`}
         ${t.estimacion != null && html`<span class="t-dato" title="Estimación en puntos">${t.estimacion} pts</span>`}
         ${MOSCOW_POR_ID[t.moscow] && html`<span class="t-dato t-moscow" title=${'MoSCoW: ' + MOSCOW_POR_ID[t.moscow].desc}>${MOSCOW_POR_ID[t.moscow].nombre}</span>`}
+        ${rf && html`<span class="t-dato" title="Requerimiento">${rf}</span>`}
         ${exc && html`<span class=${'t-dato t-excepcion' + (exc === 'vencida' ? ' vencida' : '')} title=${exc === 'vencida' ? 'Excepción de DoR vencida: el faltante no se resolvió a tiempo' : 'Entró al sprint con excepción de DoR'}>Excepción DoR</span>`}
         ${pr && html`<${InsigniaPr} t=${t} />`}
         ${dividir && html`<span class="t-dato t-excepcion" title="Salió 13 en el planning poker: hay que dividirla en subtareas con sus puntos">Dividir</span>`}
