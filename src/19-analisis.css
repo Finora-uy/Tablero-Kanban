@@ -1,0 +1,46 @@
+/* ===== Análisis Scrum ===== */
+.an-elegir { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); }
+.an-elegir .entrada { width: auto; max-width: 260px; }
+
+/* Cifras principales */
+.an-datos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 12px; margin: 0; }
+.an-dato { padding: 12px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); }
+.an-dato dt { font-size: 12.5px; color: var(--text-2); }
+.an-dato dd { margin: 4px 0; font: 600 22px/1.2 var(--f-titulo); }
+.an-dato p { font-size: 12px; color: var(--text-2); }
+
+/* Burndown */
+.an-burn-env { min-width: 0; overflow-x: auto; }
+.an-burn { display: block; }
+.an-burn .finde { fill: var(--text-3); opacity: .09; }
+.an-burn .grilla { stroke: var(--line); stroke-width: 1; }
+.an-burn .eje { stroke: var(--line-2); stroke-width: 1; }
+.an-burn .hoy { stroke: var(--amber); stroke-width: 1; }
+.an-burn .eje-texto { fill: var(--text-2); font: 11px var(--f-mono); }
+.an-burn .valor { fill: var(--text); font: 600 12px var(--f-mono); }
+.an-burn .ideal { fill: none; stroke: var(--text-3); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.an-burn .real { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.an-burn .punto { stroke: var(--bg); stroke-width: 2; }
+.an-burn .zona { fill: transparent; }
+.an-burn .zona:hover, .an-burn .zona:focus-visible { fill: var(--text); fill-opacity: .07; outline: none; }
+.an-leyenda { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--text-2); }
+
+/* Tabla día por día */
+.an-tabla summary { cursor: pointer; font-size: 13px; font-weight: 600; }
+.an-tabla-env { overflow-x: auto; margin-top: 8px; }
+.an-tabla table { border-collapse: collapse; font: 12.5px var(--f-mono); }
+.an-tabla th, .an-tabla td { padding: 4px 14px 4px 0; border-bottom: 1px solid var(--line); text-align: right; }
+.an-tabla th:first-child { text-align: left; font-weight: 500; }
+.an-tabla thead th { color: var(--text-2); font-weight: 500; }
+.an-tabla tr.no-habil { color: var(--text-3); }
+
+/* Velocidad y estado */
+.an-dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: start; }
+.an-vel { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.an-vel li { display: grid; grid-template-columns: 64px minmax(0, 1fr) 13ch; gap: 10px; align-items: center; font-size: 12.5px; }
+.an-vel li.elegido .btn-link { font-weight: 700; }
+.an-barra { display: grid; gap: 2px; }
+.an-barra > span { display: block; height: 8px; border-radius: 0 4px 4px 0; }
+.an-barra .comprometido, .an-ley-comp > i { background: var(--text-3); }
+.an-barra .hecho, .an-ley-hecho > i { background: var(--blue); }
+.an-atencion { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; }

@@ -202,24 +202,10 @@ function PlanificacionScrum({ ctx, puede, alAbrir }) {
   </section>`;
 }
 
-/* ----- Burndown simple: puntos que faltan contra la línea ideal ----- */
+/* ----- Burndown del sprint elegido (las métricas completas están en Análisis Scrum) ----- */
 function Burndown({ s, ctx }) {
-  const b = datosBurndown(s, ctx);
-  const W = 640, H = 170, mx = 36, my = 14;
-  const n = b.puntos.length;
-  const x = i => mx + (n > 1 ? i / (n - 1) : 0) * (W - mx - 10);
-  const y = v => my + (1 - (b.total ? v / b.total : 0)) * (H - my * 2);
-  const linea = clave => b.puntos.map((p, i) => p[clave] == null ? null : `${x(i).toFixed(1)},${y(p[clave]).toFixed(1)}`).filter(Boolean).join(' ');
   return html`<section class="seccion">
     <div class="seccion-cab"><h3>Avance de ${s.nombre}</h3><span class="mono tenue">Burndown en puntos</span></div>
-    ${b.total === 0 ? html`<p class="tenue">${s.nombre} todavía no tiene tareas con puntos. Cuando las tenga, acá se ve cuántos puntos faltan cada día contra lo ideal.</p>`
-      : html`<div class="sc-burn-env"><svg viewBox=${`0 0 ${W} ${H}`} class="sc-burn" role="img" aria-label=${`Burndown de ${s.nombre}: ${b.total} puntos`}>
-        <line x1=${mx} y1=${y(0)} x2=${W - 10} y2=${y(0)} class="eje" /><line x1=${mx} y1=${y(b.total)} x2=${mx} y2=${y(0)} class="eje" />
-        <text x=${mx - 6} y=${y(b.total) + 4} text-anchor="end" class="eje-texto">${b.total}</text><text x=${mx - 6} y=${y(0) + 4} text-anchor="end" class="eje-texto">0</text>
-        <text x=${x(0)} y=${H - 1} class="eje-texto">${fechaCorta(s.inicio)}</text><text x=${x(n - 1)} y=${H - 1} text-anchor="end" class="eje-texto">${fechaCorta(s.fin)}</text>
-        <polyline points=${linea('ideal')} class="ideal" fill="none" />
-        <polyline points=${linea('real')} class="real" fill="none" style=${`stroke:var(--c-${s.color})`} />
-      </svg></div>
-      <p class="tenue"><span class="sc-ley"><i class="ideal-muestra"></i>Ideal</span> <span class="sc-ley" style=${`--sp:var(--c-${s.color})`}><i></i>Real</span></p>`}
+    <${GraficoBurndown} s=${s} ctx=${ctx} alto=${210} />
   </section>`;
 }

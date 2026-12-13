@@ -228,6 +228,8 @@ function App() {
     cuerpo = html`<${VistaDisponibilidad} ctx=${ctx} editable=${editable} />`;
   } else if (vista === 'scrum') {
     cuerpo = html`<${VistaScrum} ctx=${ctx} e=${e} editable=${editable} alAbrir=${setAbierta} alFiltrar=${filtrarPor} />`;
+  } else if (vista === 'analisis') {
+    cuerpo = html`<${VistaAnalisis} ctx=${ctx} e=${e} alAbrir=${setAbierta} alIrAScrum=${() => setVista('scrum')} />`;
   } else if (vista === 'poker' && extensiones.VistaPoker) {
     cuerpo = html`<${extensiones.VistaPoker} ctx=${ctx} e=${e} editable=${editable} alAbrir=${setAbierta} />`;
   } else if (vista === 'lider') {

@@ -321,21 +321,9 @@ const puntosTarea = t => { const n = Number(t.estimacion) || 0; const subs = pts
 // Salió 13 en el planning poker y todavía no se dividió en al menos 2 subtareas con puntos
 const porDividir = t => !!t.paraRevisar && Number(t.estimacion) >= 13 && ptsSubtareas(t).length < 2;
 function resumenSprint(s, ctx) {
-  const tareas = ctx.tareas.filter(t => !t.archivada && (t.etiquetas || []).includes(s.id));
+  // Archivar una tarea terminada no le saca los puntos al sprint
+  const tareas = ctx.tareas.filter(t => (!t.archivada || esHecha(t, ctx)) && (t.etiquetas || []).includes(s.id));
   const hechas = tareas.filter(t => esHecha(t, ctx));
   const pts = l => l.reduce((a, t) => a + puntosTarea(t), 0);
   return { tareas, hechas, puntos: pts(tareas), puntosHechos: pts(hechas), sinEstimar: tareas.filter(t => !tieneEstimacion(t)).length };
-}
-function datosBurndown(s, ctx) {
-  const { tareas, puntos } = resumenSprint(s, ctx);
-  const dias = [];
-  for (let d = s.inicio; d <= s.fin; d = sumarDias(d, 1)) dias.push(d);
-  const cierres = tareas.filter(t => esHecha(t, ctx) && t.terminadaEn).map(t => ({ dia: isoDe(new Date(t.terminadaEn)), pts: puntosTarea(t) }));
-  return {
-    total: puntos,
-    puntos: dias.map((fecha, i) => ({
-      fecha, ideal: puntos * (1 - i / Math.max(1, dias.length - 1)),
-      real: fecha <= ctx.hoy ? puntos - cierres.filter(c => c.dia <= fecha).reduce((a, c) => a + c.pts, 0) : null,
-    })),
-  };
 }

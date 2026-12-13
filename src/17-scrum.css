@@ -69,14 +69,6 @@
 .t-excepcion.vencida { color: var(--red-text); }
 .sin-estimar { color: var(--amber-text); }
 
-/* Burndown */
-.sc-burn-env { overflow-x: auto; }
-.sc-burn { width: 100%; min-width: 420px; max-width: 760px; height: auto; }
-.sc-burn .eje { stroke: var(--line-2); stroke-width: 1; }
-.sc-burn .eje-texto { fill: var(--text-2); font: 11px var(--f-mono); }
-.sc-burn .ideal { stroke: var(--text-3); stroke-width: 1.5; stroke-dasharray: 5 4; }
-.sc-burn .real { stroke-width: 2.5; stroke-linejoin: round; }
-
 /* Definition of Ready en el detalle de la tarea */
 .sc-dor.lista { border-left: 3px solid var(--green); padding-left: 12px; }
 .sc-criterios { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
