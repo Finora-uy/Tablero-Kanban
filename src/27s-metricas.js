@@ -278,7 +278,7 @@ function MetricasSQA({ s, ctx, alAbrir }) {
     </section>
 
     <section class="seccion">
-      <div class="seccion-cab"><h3>Seguimiento semanal</h3><span class="mono tenue">Todo el equipo</span></div>
+      <div class="seccion-cab"><h3>Seguimiento semanal</h3><span class="mono tenue">Tareas Scrum, reuniones y horas sin tarea</span></div>
       <div class="an-met-env"><table class="an-met an-semanas">
         ${cabeza('Métrica')}
         <tbody>

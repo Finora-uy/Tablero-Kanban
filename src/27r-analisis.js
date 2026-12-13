@@ -123,7 +123,19 @@ function TablaBurndown({ s, ctx }) {
 }
 
 /* ----- La sección ----- */
-function VistaAnalisis({ ctx, e, alAbrir, alIrAScrum }) {
+// Acá solo cuentan las tareas con la etiqueta «Scrum». De las horas se sacan las cargadas en otras tareas;
+// las reuniones y las que no tienen tarea se quedan, porque no son de ninguna.
+const conEtiquetaScrum = t => (t.etiquetas || []).includes('scrum');
+function contextoScrum(ctx) {
+  return {
+    ...ctx,
+    tareas: ctx.tareas.filter(conEtiquetaScrum),
+    horas: ctx.horas.filter(r => esReunionReg(r, ctx) || !ctx.porId.has(r.tarea) || conEtiquetaScrum(ctx.porId.get(r.tarea))),
+  };
+}
+
+function VistaAnalisis({ ctx: todo, e, alAbrir, alIrAScrum }) {
+  const ctx = contextoScrum(todo);
   const [sel, setSel] = useState(null);
   if (!e.cargado.sprints) return html`<div class="cargando"><${Isotipo} t=${48} /><p>Cargando los sprints…</p></div>`;
   const actual = ctx.sprints.find(s => ctx.hoy >= s.inicio && ctx.hoy <= s.fin)
@@ -141,6 +153,8 @@ function VistaAnalisis({ ctx, e, alAbrir, alIrAScrum }) {
   const ritmoMal = m.estado === 'en-curso' && desvio > 0;
   const dato = (titulo, valor, nota, clase = '') => html`<div class="an-dato"><dt>${titulo}</dt><dd class=${clase}>${valor}</dd><p>${nota}</p></div>`;
   const lista = (titulo, tareas) => tareas.length > 0 && html`<li><strong>${titulo}:</strong> ${tareas.map((t, i) => html`${i ? ', ' : ''}<button class="btn-link" title=${t.titulo} onClick=${() => alAbrir(t.id)}>${codigo(t, ctx)}</button>`)}</li>`;
+  // Están en el sprint pero les falta la etiqueta: se avisa, para que no desaparezcan sin que se note
+  const sinEtiqueta = todo.tareas.filter(t => !conEtiquetaScrum(t) && (t.etiquetas || []).includes(s.id) && (!t.archivada || esHecha(t, todo)));
   const porMoscow = MOSCOW.map(x => { const l = m.tareas.filter(t => t.moscow === x.id); return { x, total: l.length, hechas: l.filter(t => m.hechas.includes(t)).length }; }).filter(x => x.total);
 
   return html`<div class="vista">
@@ -150,6 +164,9 @@ function VistaAnalisis({ ctx, e, alAbrir, alIrAScrum }) {
         <select class="entrada" id="an-sprint" value=${s.id} onChange=${ev => setSel(ev.target.value)}>${ctx.sprints.map(x => html`<option key=${x.id} value=${x.id}>${x.nombre}</option>`)}</select>
       </label>
     </div>
+
+    <p class="tenue">Solo cuentan las tareas con la etiqueta «Scrum». De las horas se descuentan las cargadas en otras tareas; las reuniones y las horas sin tarea sí cuentan.</p>
+    ${sinEtiqueta.length > 0 && html`<div class="banner alerta"><${Icono} n="candado" /><span><strong>${sinEtiqueta.length === 1 ? '1 tarea del sprint no tiene' : `${sinEtiqueta.length} tareas del sprint no tienen`} la etiqueta Scrum y no se ${sinEtiqueta.length === 1 ? 'cuenta' : 'cuentan'}:</strong> ${sinEtiqueta.map((t, i) => html`${i ? ', ' : ''}<button key=${t.id} class="btn-link" title=${t.titulo} onClick=${() => alAbrir(t.id)}>${codigo(t, ctx)}</button>`)}.</span></div>`}
 
     <${MetricasSQA} s=${s} ctx=${ctx} alAbrir=${alAbrir} />
 
