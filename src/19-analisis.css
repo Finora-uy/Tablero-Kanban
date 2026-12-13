@@ -44,3 +44,24 @@
 .an-barra .comprometido, .an-ley-comp > i { background: var(--text-3); }
 .an-barra .hecho, .an-ley-hecho > i { background: var(--blue); }
 .an-atencion { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; }
+
+/* Métricas oficiales */
+.an-met-env { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.an-met { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 13px; }
+.an-met th, .an-met td { padding: 9px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.an-met tbody tr:last-child > * { border-bottom: 0; }
+.an-met thead th { font-size: 12px; font-weight: 500; color: var(--text-2); }
+.an-met tbody th { font-weight: 600; width: 30%; }
+.an-met small { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 400; color: var(--text-2); }
+.an-num { font: 600 14px var(--f-mono); }
+.an-valor { min-width: 130px; }
+.an-semanas th:first-child { min-width: 190px; }
+.an-semanas td { min-width: 130px; }
+.an-defectos tbody th { width: auto; }
+.an-defectos tr.total > * { font-weight: 700; }
+.an-nd { color: var(--text-2); font-style: italic; }
+.an-nd small { font-style: normal; }
+.an-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; font-size: 14px; font-weight: 600; }
+.an-sub > .tenue { font-size: 12px; font-weight: 400; }
+.an-apoyo { border-top: 1px solid var(--line); padding-top: 14px; }
+.an-apoyo h3 { font: 600 18px/1.2 var(--f-titulo); }

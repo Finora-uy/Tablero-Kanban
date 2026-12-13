@@ -61,8 +61,8 @@ function metricasSprint(s, ctx) {
 // Comprometido contra hecho de cada sprint, y el promedio de los que ya terminaron (la velocidad)
 function velocidades(ctx) {
   const lista = ctx.sprints.map(s => {
-    const { tareas, puntos } = resumenSprint(s, ctx);
-    return { s, puntos, hechos: sumaPuntos(hechasEnSprint(s, tareas, ctx)), terminado: s.fin < ctx.hoy };
+    const m = metricasOficiales(s, ctx);
+    return { s, puntos: m.planificado ? m.puntosComprometidos : resumenSprint(s, ctx).puntos, hechos: m.velocidad, terminado: m.cerrado };
   });
   const cerrados = lista.filter(x => x.terminado && x.puntos > 0);
   return { lista, cerrados: cerrados.length, media: cerrados.length ? cerrados.reduce((a, x) => a + x.hechos, 0) / cerrados.length : null };
@@ -151,14 +151,18 @@ function VistaAnalisis({ ctx, e, alAbrir, alIrAScrum }) {
       </label>
     </div>
 
+    <${MetricasSQA} s=${s} ctx=${ctx} alAbrir=${alAbrir} />
+
+    <div class="an-apoyo"><h3>Apoyo al seguimiento diario</h3><p class="tenue">No son métricas oficiales: el burndown y estas cifras sirven para el día a día. Acá «hecho» es todo lo que está en Hecho.</p></div>
+
     <dl class="an-datos">
-      ${dato('Puntos hechos', `${numUY(m.puntosHechos)} de ${numUY(m.puntos)}`, m.puntos ? `${Math.round(m.puntosHechos / m.puntos * 100)} % de lo comprometido` : 'El sprint no tiene puntos todavía')}
+      ${dato('Puntos hechos', `${numUY(m.puntosHechos)} de ${numUY(m.puntos)}`, m.puntos ? `${Math.round(m.puntosHechos / m.puntos * 100)} % de los puntos del sprint` : 'El sprint no tiene puntos todavía')}
       ${dato('Faltan', puntosTxt(m.faltan), `${m.tareas.length - m.hechas.length} de ${m.tareas.length} tarea${m.tareas.length === 1 ? '' : 's'} sin terminar`)}
       ${m.estado === 'en-curso' && m.puntos > 0
         ? dato('Contra la ideal', desvio > 0 ? `${numUY(desvio)} atrás` : desvio < 0 ? `${numUY(-desvio)} adelante` : 'En línea', 'Puntos, comparado con la ideal al empezar hoy', desvio > 0 ? 'sc-alerta' : '')
         : dato('Contra la ideal', '—', m.estado === 'futuro' ? 'Se compara cuando empiece' : m.estado === 'terminado' ? (m.faltan ? `Cerró con ${puntosTxt(m.faltan)} sin terminar` : 'Cerró completo') : 'Sin puntos para comparar')}
       ${dato('Ritmo necesario', m.estado !== 'terminado' && m.ritmo != null && m.puntos ? numUY(unDecimal(m.ritmo)) : '—', 'Puntos por día hábil para llegar', ritmoMal ? 'sc-alerta' : '')}
-      ${dato('Velocidad promedio', v.media == null ? '—' : puntosTxt(unDecimal(v.media)), v.media == null ? 'Aparece al terminar el primer sprint' : `Puntos hechos por sprint (${v.cerrados} terminado${v.cerrados === 1 ? '' : 's'})`)}
+      ${dato('Velocidad promedio', v.media == null ? '—' : puntosTxt(unDecimal(v.media)), v.media == null ? 'Aparece al terminar el primer sprint' : `Puntos que cumplen la DoD, promedio de ${v.cerrados} sprint${v.cerrados === 1 ? '' : 's'} terminado${v.cerrados === 1 ? '' : 's'}`)}
       ${dato('De creada a hecha', m.demora == null ? '—' : `${numUY(unDecimal(m.demora))} días`, 'Promedio de las terminadas en este sprint')}
     </dl>
 
@@ -174,12 +178,12 @@ function VistaAnalisis({ ctx, e, alAbrir, alIrAScrum }) {
         <div class="seccion-cab"><h3>Velocidad por sprint</h3><span class="mono tenue">Puntos</span></div>
         <ul class="an-vel">${v.lista.map(x => html`<li key=${x.s.id} class=${x.s.id === s.id ? 'elegido' : ''}>
           <button class="btn-link" onClick=${() => setSel(x.s.id)}>${x.s.corto}</button>
-          <span class="an-barra" tabindex="0" data-tip=${`${x.s.nombre}: ${numUY(x.hechos)} hechos de ${numUY(x.puntos)} comprometidos`}>
+          <span class="an-barra" tabindex="0" data-tip=${`${x.s.nombre}: ${numUY(x.hechos)} con DoD de ${numUY(x.puntos)} comprometidos`}>
             <span class="comprometido" style=${`width:${x.puntos / max * 100}%`}></span><span class="hecho" style=${`width:${x.hechos / max * 100}%`}></span>
           </span>
           <span class="mono">${numUY(x.hechos)}/${numUY(x.puntos)}${x.terminado ? '' : html` <span class="tenue">${x.s.inicio > ctx.hoy ? 'por venir' : 'en curso'}</span>`}</span>
         </li>`)}</ul>
-        <p class="an-leyenda"><span class="sc-ley an-ley-comp"><i></i>Comprometido</span><span class="sc-ley an-ley-hecho"><i></i>Hecho</span></p>
+        <p class="an-leyenda"><span class="sc-ley an-ley-comp"><i></i>Comprometido</span><span class="sc-ley an-ley-hecho"><i></i>Terminado con DoD</span></p>
       </section>
 
       <section class="seccion">
