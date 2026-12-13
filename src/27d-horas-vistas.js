@@ -9,19 +9,24 @@ function OpcionesTarea({ ctx, actual }) {
 // Etapa, trabajo y tarea: los mismos tres selectores en el cronómetro, la carga manual y la edición
 function SelectoresRegistro({ ctx, valor, alCambiar, idBase }) {
   const posibles = etapasDeTarea(valor.tarea && ctx.porId.get(valor.tarea), ctx.etiquetas, ctx.etapas);
+  const ceremonia = esCeremonia(valor.trabajo);
   return html`
     <select class="entrada" id=${idBase + '-etapa'} aria-label="Etapa" value=${valor.etapa || ''} onChange=${e => alCambiar({ etapa: e.target.value || null })}>
       <option value="">Sin etapa</option>${ctx.etapas.map(x => html`<option key=${x.id} value=${x.id}>${x.nombre}</option>`)}
     </select>
-    <select class="entrada" id=${idBase + '-trabajo'} aria-label="Trabajo" value=${valor.trabajo || ''} onChange=${e => { const tr = e.target.value || null, g = tr && ctx.trabajosPorId.get(tr); alCambiar(g && g.grupo === 'Reuniones' && !valor.etapa && ctx.etapasPorId.has('reunion') ? { trabajo: tr, etapa: 'reunion' } : { trabajo: tr }); }}>
+    <select class="entrada" id=${idBase + '-trabajo'} aria-label="Trabajo" value=${ceremonia ? 'ceremonia' : valor.trabajo || ''} onChange=${e => { const tr = e.target.value || null, g = tr && ctx.trabajosPorId.get(tr); alCambiar(g && g.grupo === 'Reuniones' && !valor.etapa && ctx.etapasPorId.has('reunion') ? { trabajo: tr, etapa: 'reunion' } : { trabajo: tr }); }}>
       <option value="">Sin trabajo</option>
       ${ctx.trabajos.filter(x => !x.grupo && !x.legado).map(x => html`<option key=${x.id} value=${x.id}>${x.nombre}</option>`)}
       ${[...new Set(ctx.trabajos.filter(x => x.grupo).map(x => x.grupo))].map(g => html`<optgroup key=${g} label=${g}>
-        ${ctx.trabajos.filter(x => x.grupo === g && (!x.legado || x.id === valor.trabajo)).map(x => html`<option key=${x.id} value=${x.id}>${x.nombre}</option>`)}</optgroup>`)}
+        ${ctx.trabajos.filter(x => x.grupo === g && !String(x.id).startsWith('ceremonia-') && (!x.legado || x.id === valor.trabajo)).map(x => html`<option key=${x.id} value=${x.id}>${x.nombre}</option>`)}</optgroup>`)}
     </select>
     <select class="entrada" id=${idBase + '-tarea'} aria-label="Tarea del tablero" value=${valor.tarea || ''} onChange=${e => alCambiar(elegirTarea(e.target.value || null, valor))}>
       <option value="">Sin tarea del tablero</option><${OpcionesTarea} ctx=${ctx} actual=${valor.tarea} />
     </select>
+    ${ceremonia && html`<div class="etapas-tarea" role="group" aria-label="Qué ceremonia Scrum">
+      <span class="tenue">¿Qué ceremonia?</span>
+      <div class="selector-chips">${ctx.trabajos.filter(x => String(x.id).startsWith('ceremonia-')).map(x => html`<button key=${x.id} type="button" class="chip-btn" aria-pressed=${valor.trabajo === x.id} onClick=${() => alCambiar({ trabajo: x.id })}>${x.nombre}</button>`)}</div>
+    </div>`}
     ${posibles.length > 1 && html`<div class="etapas-tarea" role="group" aria-label="A qué etiqueta cargar las horas">
       <span class="tenue">La tarea tiene ${posibles.length} etiquetas. Cargar las horas en:</span>
       <div class="selector-chips">${posibles.map(id => html`<button key=${id} type="button" class="chip-btn" aria-pressed=${valor.etapa === id} onClick=${() => alCambiar({ etapa: id })}>${ctx.etapasPorId.get(id)?.nombre}</button>`)}</div>
@@ -104,6 +109,7 @@ function CargaManual({ ctx }) {
   const alternar = id => setParticipantes(l => (l.includes(id) ? l.filter(x => x !== id) : [...l, id]));
   const agregar = async () => {
     if (!tiempos) { avisar('Completá la fecha y los horarios de inicio y fin.', 'error'); return; }
+    if (v.trabajo === 'ceremonia') { avisar('Elegí qué ceremonia Scrum fue.', 'error'); return; }
     guardar('finora-horas-ultimo', JSON.stringify({ etapa: v.etapa || null, trabajo: v.trabajo || null }));
     const r = { miembro: ctx.yo, inicio: tiempos.inicio, fin: tiempos.fin, etapa: v.etapa, trabajo: v.trabajo, tarea: v.tarea, descripcion: f.descripcion };
     const ok = esReunion && participantes.length ? await accionesHoras.crearReunion(r, participantes) : await accionesHoras.crear(r);
@@ -208,6 +214,7 @@ function ModalRegistro({ ctx, r, alCerrar }) {
   }, []);
   const guardarlo = async () => {
     if (!tiempos) return;
+    if (f.trabajo === 'ceremonia') { avisar('Elegí qué ceremonia Scrum fue.', 'error'); return; }
     if (await accionesHoras.editar(r.id, { miembro: r.miembro, inicio: tiempos.inicio, fin: tiempos.fin, etapa: f.etapa, trabajo: f.trabajo, tarea: f.tarea, descripcion: f.descripcion })) alCerrar();
   };
   const pie = confirmar
@@ -234,23 +241,24 @@ function ModalRegistro({ ctx, r, alCerrar }) {
 const FILTRO_HORAS_BASE = { periodo: '30', desde: '', hasta: '', personas: [], etapas: [], trabajos: [] };
 /* ----- Carga horaria de reuniones ----- */
 function PanelReuniones({ ctx, regs, personas, totalMin }) {
-  const series = ctx.trabajos.filter(x => x.grupo === 'Reuniones').map(x => ({ id: x.id, nombre: x.nombre, color: `var(--c-${x.color})` }));
+  const tipo = r => (esCeremonia(r.trabajo) ? 'ceremonia' : r.trabajo);
+  const series = ctx.trabajos.filter(x => x.grupo === 'Reuniones' && !String(x.id).startsWith('ceremonia-')).map(x => ({ id: x.id, nombre: x.nombre, color: `var(--c-${x.color})` }));
   const ids = new Set(series.map(x => x.id));
-  const reu = regs.filter(r => ids.has(r.trabajo));
+  const reu = regs.filter(r => ids.has(tipo(r)));
   const total = reu.reduce((a, r) => a + (r.minutos || 0), 0);
   if (!total) {
     return html`<section class="panel ancho"><h3>Carga horaria de reuniones</h3>
-      <p class="tenue">No hay reuniones cargadas en este período o con estos filtros. Se cargan en <strong>Registro</strong> eligiendo el trabajo «Reunión interna», «Reunión con cliente» o «Reunión con tutor».</p></section>`;
+      <p class="tenue">No hay reuniones cargadas en este período o con estos filtros. Se cargan en <strong>Registro</strong> eligiendo el trabajo «Reunión interna», «Reunión con cliente», «Reunión con tutor», «Reunión con experto del dominio» o «Ceremonia Scrum».</p></section>`;
   }
   const porTipo = new Map(), porPersona = new Map(), porSemana = new Map();
   for (const r of reu) {
     const m = r.minutos || 0;
-    porTipo.set(r.trabajo, (porTipo.get(r.trabajo) || 0) + m);
+    porTipo.set(tipo(r), (porTipo.get(tipo(r)) || 0) + m);
     if (!porPersona.has(r.miembro)) porPersona.set(r.miembro, new Map());
-    const pp = porPersona.get(r.miembro); pp.set(r.trabajo, (pp.get(r.trabajo) || 0) + m);
+    const pp = porPersona.get(r.miembro); pp.set(tipo(r), (pp.get(tipo(r)) || 0) + m);
     const sem = lunesISO(r.fecha);
     if (!porSemana.has(sem)) porSemana.set(sem, new Map());
-    const ps = porSemana.get(sem); ps.set(r.trabajo, (ps.get(r.trabajo) || 0) + m);
+    const ps = porSemana.get(sem); ps.set(tipo(r), (ps.get(tipo(r)) || 0) + m);
   }
   const usadas = series.filter(s => porTipo.has(s.id));
   const filas = personas.filter(p => porPersona.has(p.id)).map(p => {
@@ -269,7 +277,7 @@ function PanelReuniones({ ctx, regs, personas, totalMin }) {
   const maxTipo = maxEntrada(porTipo);
   const tipoMax = series.find(s => s.id === maxTipo[0]);
   return html`<section class="panel ancho"><h3>Carga horaria de reuniones</h3>
-    <p class="sub">Cuánto tiempo se va en reuniones, según con quién: interna del equipo, con clientes o con el tutor</p>
+    <p class="sub">Cuánto tiempo se va en reuniones, según con quién: interna del equipo, con clientes, con el tutor o con el experto, y las ceremonias Scrum</p>
     <div class="reu-resumen">
       <div><span class="etiqueta-mono">Horas en reuniones</span><strong>${horasTexto(total)}</strong></div>
       <div><span class="etiqueta-mono">Del total de horas</span><strong>${pct(total, totalMin)} %</strong></div>

@@ -123,15 +123,15 @@ function TablaBurndown({ s, ctx }) {
 }
 
 /* ----- La sección ----- */
-// Acá solo cuentan las tareas con la etiqueta «Scrum». De las horas se sacan las cargadas en otras tareas;
-// las reuniones y las que no tienen tarea se quedan, porque no son de ninguna.
+// Acá solo cuentan las tareas con la etiqueta «Scrum». De las reuniones solo cuentan las ceremonias Scrum;
+// del resto de las horas se sacan las cargadas en otras tareas y se quedan las que no tienen tarea.
 const conEtiquetaScrum = t => (t.etiquetas || []).includes('scrum');
 function contextoScrum(ctx) {
-  return {
-    ...ctx,
-    tareas: ctx.tareas.filter(conEtiquetaScrum),
-    horas: ctx.horas.filter(r => esReunionReg(r, ctx) || !ctx.porId.has(r.tarea) || conEtiquetaScrum(ctx.porId.get(r.tarea))),
-  };
+  const horas = ctx.horas.filter(r => esCeremonia(r.trabajo)
+    || (!esReunionReg(r, ctx) && (!ctx.porId.has(r.tarea) || conEtiquetaScrum(ctx.porId.get(r.tarea)))));
+  const horasPorTarea = new Map();
+  for (const r of horas) if (r.tarea) horasPorTarea.set(r.tarea, (horasPorTarea.get(r.tarea) || 0) + (r.minutos || 0));
+  return { ...ctx, tareas: ctx.tareas.filter(conEtiquetaScrum), horas, horasPorTarea };
 }
 
 function VistaAnalisis({ ctx: todo, e, alAbrir, alIrAScrum }) {
@@ -165,7 +165,7 @@ function VistaAnalisis({ ctx: todo, e, alAbrir, alIrAScrum }) {
       </label>
     </div>
 
-    <p class="tenue">Solo cuentan las tareas con la etiqueta «Scrum». De las horas se descuentan las cargadas en otras tareas; las reuniones y las horas sin tarea sí cuentan.</p>
+    <p class="tenue">Solo cuentan las tareas con la etiqueta «Scrum». De las reuniones solo cuentan las de «Ceremonia Scrum»; las horas cargadas en otras tareas tampoco cuentan.</p>
     ${sinEtiqueta.length > 0 && html`<div class="banner alerta"><${Icono} n="candado" /><span><strong>${sinEtiqueta.length === 1 ? '1 tarea del sprint no tiene' : `${sinEtiqueta.length} tareas del sprint no tienen`} la etiqueta Scrum y no se ${sinEtiqueta.length === 1 ? 'cuenta' : 'cuentan'}:</strong> ${sinEtiqueta.map((t, i) => html`${i ? ', ' : ''}<button key=${t.id} class="btn-link" title=${t.titulo} onClick=${() => alAbrir(t.id)}>${codigo(t, ctx)}</button>`)}.</span></div>`}
 
     <${MetricasSQA} s=${s} ctx=${ctx} alAbrir=${alAbrir} />

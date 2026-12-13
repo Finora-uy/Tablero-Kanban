@@ -278,7 +278,7 @@ function MetricasSQA({ s, ctx, alAbrir }) {
     </section>
 
     <section class="seccion">
-      <div class="seccion-cab"><h3>Seguimiento semanal</h3><span class="mono tenue">Tareas Scrum, reuniones y horas sin tarea</span></div>
+      <div class="seccion-cab"><h3>Seguimiento semanal</h3><span class="mono tenue">Tareas Scrum, ceremonias y horas sin tarea</span></div>
       <div class="an-met-env"><table class="an-met an-semanas">
         ${cabeza('Métrica')}
         <tbody>
@@ -286,8 +286,8 @@ function MetricasSQA({ s, ctx, alAbrir }) {
             const x = seguimiento[i];
             return conUmbral(x.gestionDoc, v => v >= 15, x.reparto.map(r => `${r.nombre} ${enPct(r.min / x.total * 100)}`).join(' · '));
           })}
-          ${porSemana('Carga en reuniones', 'Horas de reunión ÷ totales, hasta 25 %', i => conUmbral(seguimiento[i].reuniones, v => v <= 25))}
-          ${porSemana('Horas vinculadas a tareas', 'Con tarea ÷ totales sin reuniones, ≥ 90 %', i => conUmbral(seguimiento[i].vinculadas, v => v >= 90))}
+          ${porSemana('Carga en reuniones', 'Horas de ceremonias Scrum ÷ totales, hasta 25 %', i => conUmbral(seguimiento[i].reuniones, v => v <= 25))}
+          ${porSemana('Horas vinculadas a tareas', 'Con tarea ÷ totales sin ceremonias, ≥ 90 %', i => conUmbral(seguimiento[i].vinculadas, v => v >= 90))}
           ${porSemana('Tareas vencidas y bloqueadas', 'Ninguna vencida sin replanificar', (i, w) => !w.enCurso ? html`<${SinDatos} por="no se guarda cómo estaban entonces" />`
             : html`<span class="an-num">${vencidas.length} venc. · ${bloqueadas.length} bloq.</span> <${Nivel} n=${vencidas.length ? 'nocumple' : 'cumple'} />
               ${vencidas.length > 0 && html`<small>Vencidas: ${codigos(vencidas)}</small>`}${bloqueadas.length > 0 && html`<small>Bloqueadas: ${codigos(bloqueadas)}</small>`}`)}

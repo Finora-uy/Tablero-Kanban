@@ -172,10 +172,19 @@ const CONFIG_BASE = {
       { id: 'reunion-cliente', nombre: 'Reunión con cliente', color: 'naranja' },
       { id: 'reunion-tutor', nombre: 'Reunión con tutor', color: 'magenta' },
       { id: 'reunion-experto', nombre: 'Reunión con experto del dominio', color: 'violeta' },
+      // «ceremonia» es la que queda sin especificar; las demás son los eventos del Marco Scrum de Finora
+      { id: 'ceremonia', nombre: 'Ceremonia Scrum', color: 'petroleo' },
+      { id: 'ceremonia-planning', nombre: 'Planning (planificación)', color: 'petroleo' },
+      { id: 'ceremonia-refinamiento', nombre: 'Refinamiento', color: 'petroleo' },
+      { id: 'ceremonia-daily', nombre: 'Daily (seguimiento)', color: 'petroleo' },
+      { id: 'ceremonia-review', nombre: 'Review (revisión)', color: 'petroleo' },
+      { id: 'ceremonia-retro', nombre: 'Retrospectiva', color: 'petroleo' },
+      { id: 'ceremonia-retro-final', nombre: 'Retrospectiva final del MVP', color: 'petroleo' },
     ].map(x => ({ ...x, grupo: 'Reuniones', fijo: true })),
   ],
 };
-// Los tres tags de reuniones están siempre, aunque la config guardada sea anterior.
+const esCeremonia = id => id === 'ceremonia' || String(id || '').startsWith('ceremonia-');
+// Los trabajos de reuniones y ceremonias están siempre, aunque la config guardada sea anterior.
 // "Reunión" a secas (la versión vieja) queda solo para los registros que ya la usan.
 const GRUPO_REUNIONES = CONFIG_BASE.trabajos.filter(x => x.grupo === 'Reuniones');
 function armarTrabajos(guardados, horasMap) {
