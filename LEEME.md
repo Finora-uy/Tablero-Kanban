@@ -146,7 +146,10 @@ Reglas del repo (no las controla el tablero, pero conviene cumplirlas):
 
 - Cuando se crea la rama, la tarea pasa a **En curso**. Si no tiene estimación en puntos, no se mueve y queda una nota en el historial.
 - Cuando el PR queda listo para revisión (abierto y no borrador), la tarea pasa a **En revisión**.
-- Al mergear **no** pasa a Hecho, porque cada responsable tiene que dar su OK. El PR se ve como *PR mergeado*.
+- Cuando alguien aprueba el PR, se marca **Revisión** en la Definition of Done. Si después piden cambios o se descarta la aprobación, se desmarca.
+- Cuando el PR se mergea a `develop`, se marcan los criterios de la DoD que falten y los criterios de aceptación, y la tarea pasa a **Hecho** sin esperar el OK de los responsables. Vale para todas las tareas vinculadas al PR (por la rama o por `Refs:`).
+- Si la tarea tiene otro PR abierto, no pasa a Hecho hasta que se mergee el último. Los PRs a otras ramas (por ejemplo, a `main`) no marcan la DoD ni cierran tareas.
+- Las horas no se completan solas: si la tarea llega a Hecho sin horas registradas, **Seguimiento** sigue pendiente y sus puntos no suman en la velocidad hasta que se carguen.
 - Nunca retrocede una tarea, ni toca las archivadas. Cada movimiento queda en el historial firmado por **GitHub**.
 - Ignora los bots (Dependabot), los tags y los pushes a `main`.
 
@@ -186,7 +189,7 @@ La pestaña **Scrum** tiene el calendario del 13/12 al 14/02, los sprints y la p
 - **Etiqueta Sprint:** no se tilda a mano. Se asigna desde Scrum (arrastrando o con «Sumar a…») o desde el campo **Sprint** del detalle, y solo la pone el SM o el PO. La tarea tiene que estar **Lista** (DoR completa + PO) o tener una **excepción** aprobada.
 - **Definition of Ready (v1.1, FIN-67):** en el detalle de cada tarea, 10 criterios con quién verifica cada uno. Algunos se comprueban solos (estimación, criterios de aceptación cargados, responsable, RF y MoSCoW); el resto se tilda y queda registrado quién y cuándo. Las investigaciones (spike) y los bugs tienen su propia lista corta. Un ítem de 13 puntos necesita al menos 2 subtareas, cada una con sus puntos.
 - **Excepción:** se pide con qué falta, quién lo resuelve y el plazo; entra cuando el SM y el PO dan su acuerdo, cada uno desde su cuenta. Queda en el historial, se ve en la tarjeta y, si el plazo vence sin resolverse, Scrum la marca en rojo.
-- **Definition of Done, nivel A (v1.2, FIN-66):** en el detalle de cada tarea de Scrum, 10 criterios. Sin cumplirlos no pasa a «Hecho». Los marcan los responsables de la tarea, salvo **Revisión** y **Criterios de aceptación**, que marca alguien que no sea responsable (si todo el equipo es responsable, cualquiera). Cada criterio admite «No aplica», con el motivo. **Seguimiento** además exige horas registradas y puntos (los spikes no llevan puntos). No se aplica hacia atrás a lo que ya estaba en «Hecho».
+- **Definition of Done, nivel A (v1.2, FIN-66):** en el detalle de cada tarea de Scrum, 10 criterios. Sin cumplirlos no pasa a «Hecho». Si la tarea tiene un PR, **Revisión** se marca sola al aprobarlo y el resto al mergearlo a `develop` (ver *Integración con GitHub*). Si no tiene PR, los marcan los responsables, salvo **Revisión** y **Criterios de aceptación**, que marca alguien que no sea responsable (si todo el equipo es responsable, cualquiera). Cada criterio admite «No aplica», con el motivo. **Seguimiento** además exige horas registradas y puntos (los spikes no llevan puntos). No se aplica hacia atrás a lo que ya estaba en «Hecho».
 - **Excepción de DoD:** motivo, tarea que lo salda y acta del acuerdo del equipo; la aprueban el SM y el PO. Vale solo para los criterios que faltaban al pedirla y aparece en la tarjeta del sprint, para la retrospectiva.
 - **Niveles B y C:** el B es una lista en cada tarjeta de sprint (la marca quien tiene el rol **SQA**) y el C una lista en cada hito que no sea de tipo Sprint (la marca el **Gerente de proyecto**). Son informativas: no bloquean nada. Si nadie tiene el rol, las marca cualquiera.
 - **Pendiente de acuerdo:** los suplentes de revisión de la sección 06 de la DoD no están programados (los suplentes del tablero son los de SM y PO).

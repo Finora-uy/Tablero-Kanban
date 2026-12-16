@@ -35,9 +35,10 @@ Endpoint nuevo: `api/github-webhook.js` (Vercel).
 |---|---|
 | Se crea la rama | En curso |
 | Se abre el PR (listo para revisión) | En revisión |
-| Se mergea el PR | **No cambia de columna.** Muestra la insignia "PR mergeado" |
+| Se aprueba el PR | No cambia de columna. Se marca «Revisión» en la Definition of Done |
+| Se mergea el PR a `develop` | Hecho, con toda la Definition of Done marcada |
 
-**Hecho siempre lo da el responsable a mano**: cada responsable tiene que dar su OK. Además:
+**Las tareas sin PR pasan a Hecho a mano**, con el OK de cada responsable. Si la tarea tiene otro PR abierto, espera a que se mergee el último. Además:
 - Se configura qué columnas son "En curso" y "En revisión".
 - No mueve tareas archivadas ni retrocede una que ya está más adelante.
 - Cada movimiento automático queda en el historial de la tarea como "movida por GitHub".

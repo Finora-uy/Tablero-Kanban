@@ -1,7 +1,7 @@
 // Webhook de GitHub (Vercel Function).
 // GitHub avisa cada rama, push, PR y revisión del repo. Acá se vincula con las tareas (FIN-n), se guarda en Supabase
 // (tablas github_*) y se mueven las tareas: rama creada → En curso, PR listo para revisión → En revisión.
-// Al mergear NO se mueve: Hecho lo da cada responsable con su OK; el tablero muestra "PR mergeado".
+// Aprobar el PR marca «Revisión» en la Definition of Done. Mergearlo a develop marca toda la DoD y pasa la tarea a Hecho.
 //
 // Vínculo con la tarea:
 //   - la rama: `fin-n` en cualquier parte del nombre (ej. feature/fin-12-importar-csv), sin importar mayúsculas
@@ -92,6 +92,55 @@ export function decidirMovimiento(tarea, destino, columnas) {
   return { columna: columnas[iDestino] };
 }
 
+/* ===== Definition of Done: se marca sola con la aprobación y el merge del PR ===== */
+// Rama donde se integra el trabajo: solo cuentan los PRs que van a esta (un PR a main es una versión, no una tarea)
+const RAMA_INTEGRACION = 'develop';
+const vaADevelop = pr => !!pr.base && pr.base.ref === RAMA_INTEGRACION;
+// Los mismos id que DOD_ITEM en src/27q-dod.js
+export const CRITERIOS_DOD = ['codigo', 'revision', 'pruebas', 'aceptacion', 'exactitud', 'explicabilidad', 'seguridad', 'documentacion', 'defectos', 'seguimiento'];
+const estaTerminada = (t, columnas) => columnas.findIndex(c => c.id === t.columna) >= columnasClave(columnas).fin;
+export const marcaGithub = (pr, motivo, quien, login, en) => ({ por: quien || null, en, na: null, via: 'github', pr, motivo, login: login || null });
+
+// Cambios de la tarea al revisar el PR (null: no hay nada que cambiar)
+export function cambiosPorRevision(t, aprobado, marca, columnas) {
+  if (!t || t.archivada || estaTerminada(t, columnas)) return null;
+  const checks = (t.dod && t.dod.checks) || {}, previa = checks.revision;
+  if (aprobado) return { dod: { ...t.dod, checks: { ...checks, revision: marca } } };
+  // Pidieron cambios o se descartó la aprobación: se saca solo la marca que había puesto este mismo PR
+  if (!previa || previa.via !== 'github' || previa.pr !== marca.pr) return null;
+  return { dod: { ...t.dod, checks: { ...checks, revision: null } } };
+}
+// Al mergear: completa los criterios que falten. Respeta lo ya marcado a mano (y los «No aplica») y la aprobación del PR.
+export function cambiosPorMerge(t, marca) {
+  const checks = { ...((t.dod && t.dod.checks) || {}) };
+  for (const id of CRITERIOS_DOD) {
+    const c = checks[id];
+    // En estos dos no vale la marca de un responsable de la tarea (igual que en el tablero): se reemplaza
+    const pisar = (id === 'revision' || id === 'aceptacion') && c && c.via !== 'github' && (t.asignados || []).includes(c.por);
+    if (!c || pisar) checks[id] = marca;
+  }
+  const cambios = { dod: { ...t.dod, checks } };
+  if ((t.criterios || []).some(c => !c.hecho)) cambios.criterios = t.criterios.map(c => ({ ...c, hecho: true }));
+  return cambios;
+}
+
+async function leerTarea(numero) {
+  const filas = await exigir(supabase(`/rest/v1/docs?coleccion=eq.tareas&data->>numero=eq.${numero}&select=id,data`), 'leer la tarea');
+  return (filas && filas[0]) || null;
+}
+const guardarTarea = (id, cambios) => exigir(supabase('/rest/v1/rpc/actualizar_doc', { method: 'POST', body: JSON.stringify({ p_coleccion: 'tareas', p_id: id, p_cambios: cambios }) }), 'actualizar la tarea');
+
+async function marcarRevision(numero, aprobado, pr, login, quien, cfg) {
+  const fila = await leerTarea(numero), cod = `${cfg.prefijo}-${numero}`;
+  if (!fila) return `${cod}: no existe`;
+  const ahora = new Date().toISOString();
+  const cambios = cambiosPorRevision(fila.data, aprobado, marcaGithub(pr.number, 'aprobacion', quien, login, ahora), cfg.columnas);
+  if (!cambios) return `${cod}: sin cambios`;
+  const que = aprobado ? `aprobó el PR #${pr.number}: se marcó «Revisión» en la DoD` : `el PR #${pr.number} dejó de estar aprobado: se desmarcó «Revisión» en la DoD`;
+  await guardarTarea(fila.id, { ...cambios, actualizadaEn: ahora, historial: [...(fila.data.historial || []), { en: ahora, quien, por: 'github', que }].slice(-MAX_HISTORIAL) });
+  return `${cod}: Revisión ${aprobado ? 'marcada' : 'desmarcada'}`;
+}
+
 async function leerConfig() {
   const r = await supabase('/rest/v1/docs?coleccion=eq.tablero&id=eq.config&select=data');
   const cfg = r.ok && r.datos && r.datos[0] && r.datos[0].data;
@@ -114,9 +163,8 @@ async function quienEs(sender) {
 
 // Mueve la tarea FIN-n (si corresponde) y deja el motivo en su historial, firmado por GitHub
 // (y por el integrante que hizo el cambio, si cargó su usuario de GitHub en el perfil)
-async function moverTarea(numero, destino, motivo, cfg, { avisarSiFalta = false, quien = null } = {}) {
-  const filas = await exigir(supabase(`/rest/v1/docs?coleccion=eq.tareas&data->>numero=eq.${numero}&select=id,data`), 'leer la tarea');
-  const fila = filas && filas[0];
+async function moverTarea(numero, destino, motivo, cfg, { avisarSiFalta = false, quien = null, terminadaEn = null, extra = null } = {}) {
+  const fila = await leerTarea(numero);
   if (!fila) return `${cfg.prefijo}-${numero}: no existe`;
   const t = fila.data, d = decidirMovimiento(t, destino, cfg.columnas);
   if (!d || (d.falta && !avisarSiFalta)) return `${cfg.prefijo}-${numero}: sin cambios`;
@@ -127,11 +175,13 @@ async function moverTarea(numero, destino, motivo, cfg, { avisarSiFalta = false,
     // Al final de la columna, como cuando se mueve a mano
     const enCol = await exigir(supabase(`/rest/v1/docs?coleccion=eq.tareas&data->>columna=eq.${encodeURIComponent(d.columna.id)}&select=orden:data->orden`), 'leer la columna');
     const ultimo = Math.max(0, ...(enCol || []).map(x => Number(x.orden) || 0));
-    Object.assign(cambios, { columna: d.columna.id, orden: ultimo + 1024, entroEnColumna: ahora, terminadaEn: null });
-    // Al cambiar de columna los OK empiezan de cero (igual que en el tablero)
-    if ((t.aprobaciones || []).length) cambios.aprobaciones = [];
+    Object.assign(cambios, { columna: d.columna.id, orden: ultimo + 1024, entroEnColumna: ahora, terminadaEn: destino === 'fin' ? terminadaEn || ahora : null });
+    // Al cambiar de columna los OK empiezan de cero, salvo al terminar (igual que en el tablero)
+    if (destino !== 'fin' && (t.aprobaciones || []).length) cambios.aprobaciones = [];
+    if (t.rever) cambios.rever = null;
+    if (extra) Object.assign(cambios, extra(t));
   }
-  await exigir(supabase('/rest/v1/rpc/actualizar_doc', { method: 'POST', body: JSON.stringify({ p_coleccion: 'tareas', p_id: fila.id, p_cambios: cambios }) }), 'actualizar la tarea');
+  await guardarTarea(fila.id, cambios);
   return `${cfg.prefijo}-${numero}: ${d.falta ? 'falta estimación' : '→ ' + d.columna.nombre}`;
 }
 
@@ -221,6 +271,18 @@ export async function procesar(evento, p) {
     const res = [];
     const quien = aMover.length ? await quienEs(p.sender) : null;
     for (const n of aMover) res.push(await moverTarea(n, 'revision', `se abrió el PR #${pr.number}`, cfg, { quien }));
+    // Mergeado a develop: se completa la DoD y la tarea pasa a Hecho, salvo que tenga otro PR abierto
+    if (p.action === 'closed' && estadoPr(pr) === 'mergeado' && vaADevelop(pr) && fila.tareas.length) {
+      const quienMerge = await quienEs(p.sender);
+      const marca = marcaGithub(pr.number, 'merge', quienMerge, p.sender && p.sender.login, pr.merged_at || ahora);
+      for (const n of fila.tareas) {
+        const otros = await exigir(supabase(`/rest/v1/github_prs?estado=eq.abierto&numero=neq.${pr.number}&tareas=cs.{${n}}&select=numero`), 'leer otros PRs');
+        if (otros && otros.length) { res.push(`${cfg.prefijo}-${n}: sigue abierto el PR #${otros.map(o => o.numero).join(', #')}`); continue; }
+        res.push(await moverTarea(n, 'fin', `se mergeó el PR #${pr.number} a ${RAMA_INTEGRACION} y se completó la DoD`, cfg, {
+          quien: quienMerge, terminadaEn: pr.merged_at, extra: t => cambiosPorMerge(t, marca),
+        }));
+      }
+    }
     return ['ok', `PR #${pr.number} ${p.action}${res.length ? '; ' + res.join(', ') : ''}`];
   }
 
@@ -231,7 +293,12 @@ export async function procesar(evento, p) {
     if (p.action === 'submitted' && REVISION[review.state]) fila.revision = REVISION[review.state];
     else if (p.action === 'dismissed') fila.revision = null;
     await upsert('github_prs', fila, 'numero');
-    return ['ok', `revisión de PR #${pr.number}: ${review.state || p.action}`];
+    const res = [];
+    if ('revision' in fila && vaADevelop(pr) && fila.tareas.length) {
+      const aprobado = fila.revision === 'aprobado', quien = await quienEs(p.sender);
+      for (const n of fila.tareas) res.push(await marcarRevision(n, aprobado, pr, p.sender && p.sender.login, quien, cfg));
+    }
+    return ['ok', `revisión de PR #${pr.number}: ${review.state || p.action}${res.length ? '; ' + res.join(', ') : ''}`];
   }
 
   if (evento === 'workflow_run') {

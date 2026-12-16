@@ -6,11 +6,11 @@
 const DOD_ITEM = [
   { id: 'codigo', nombre: 'Código', verifica: 'Autor', evidencia: 'Pull request fusionado',
     texto: 'Cada componente modificado (backend C#, frontend y ml) compila sin errores ni advertencias nuevas, los cinco controles del CI están en verde (backend, frontend, ml, auditoría y título del PR; DEC-10) y el código está integrado en develop mediante pull request (DEC-01).' },
-  { id: 'revision', nombre: 'Revisión', verifica: 'Revisor y SQA', evidencia: 'Aprobación en el PR', ajeno: true,
+  { id: 'revision', nombre: 'Revisión', verifica: 'Automático', evidencia: 'Aprobación en el PR', ajeno: true, solo: 'Se marca solo cuando alguien aprueba el PR de la tarea.',
     texto: 'El pull request fue revisado y aprobado por al menos un integrante distinto del autor. El código generado con asistencia de IA recibe revisión explícita y su uso se declara en el PR, indicando qué se generó y cómo se verificó (riesgo PY-12; DEC-27).' },
   { id: 'pruebas', nombre: 'Pruebas', verifica: 'Autor', evidencia: 'Resultado de la ejecución',
     texto: 'La lógica de negocio (cálculo de indicadores, homologación de cuentas, proyecciones) tiene pruebas unitarias aprobadas con una cobertura mínima del 70% (DEC-11), y no se rompen las pruebas existentes.' },
-  { id: 'aceptacion', nombre: 'Criterios de aceptación', verifica: 'Ingeniero de requerimientos', evidencia: 'Verificación registrada en la tarea', ajeno: true,
+  { id: 'aceptacion', nombre: 'Criterios de aceptación', verifica: 'Automático', evidencia: 'PR mergeado a develop', ajeno: true, solo: 'Se marca solo cuando el PR se mergea a develop.',
     texto: 'Todos los criterios de aceptación de la historia se cumplen y fueron demostrados a otro integrante, que los verifica contra el texto de la historia; quedan marcados en la plantilla del pull request (DEC-07).' },
   { id: 'exactitud', nombre: 'Exactitud de cifras', verifica: 'Autor y SQA', evidencia: 'Caso de prueba',
     texto: 'Todo cálculo financiero se contrasta con un caso de prueba cuyos valores esperados fueron calculados de forma independiente al código (riesgo PD-07).' },
@@ -58,7 +58,7 @@ function puedeTildarDoD(t, c, quien) {
   if (c.ajeno) return asig.length >= estado.integrantes.size || !asig.includes(quien);
   return !asig.length || asig.includes(quien);
 }
-const quienTildaDoD = c => c.ajeno ? 'Lo marca alguien que no sea responsable de la tarea.' : 'Lo marcan los responsables de la tarea.';
+const quienTildaDoD = c => c.ajeno ? 'Si la tarea no tiene PR, lo marca alguien que no sea responsable.' : 'Lo marcan los responsables de la tarea.';
 // Nivel B y C: quien tenga el rol en su perfil; si nadie lo tiene, cualquiera del equipo
 function puedeMarcarNivel(nivel) {
   const con = [...estado.integrantes].filter(([, m]) => normalizar(m.rol).includes(NIVELES_DOD[nivel].rol)).map(([id]) => id);
@@ -70,8 +70,8 @@ function evaluarDoD(t) {
   const checks = (t.dod && t.dod.checks) || {};
   const items = DOD_ITEM.map(c => {
     let check = checks[c.id] || null;
-    // Si quien marcó una revisión ahora figura como responsable, la marca deja de valer
-    if (check && c.ajeno && estado.integrantes.has(check.por) && !puedeTildarDoD(t, c, check.por)) check = null;
+    // Si quien marcó una revisión ahora figura como responsable, la marca deja de valer (las de GitHub valen siempre)
+    if (check && check.via !== 'github' && c.ajeno && estado.integrantes.has(check.por) && !puedeTildarDoD(t, c, check.por)) check = null;
     const na = !!(check && check.na);
     const auto = c.auto ? !!c.auto(t) : true;
     return { c, check, na, auto, ok: na || (!!check && auto) };
@@ -132,6 +132,13 @@ const accionesDoD = {
 };
 
 /* ----- En el detalle de la tarea ----- */
+// Quién o qué dejó la marca. Las de GitHub las pone api/github-webhook.js al aprobar o mergear el PR.
+function textoMarcaDoD(check, ctx) {
+  if (check.na) return `No aplica: ${check.na} · ${nombreDe(check.por, ctx)}`;
+  if (check.via !== 'github') return `Lo marcó ${nombreDe(check.por, ctx)}`;
+  const quien = check.por && ctx.integrantes.has(check.por) ? nombreDe(check.por, ctx) : check.login ? '@' + check.login : 'alguien';
+  return `Se marcó solo: ${quien} ${check.motivo === 'aprobacion' ? 'aprobó' : 'mergeó'} el PR #${check.pr}`;
+}
 function CriterioDoD({ x, t, ctx, editable }) {
   const [na, setNa] = useState(null);
   const { c, check, ok, auto } = x;
@@ -142,9 +149,9 @@ function CriterioDoD({ x, t, ctx, editable }) {
     <div class="sc-crit-cuerpo">
       <div class="sc-crit-cab"><strong>${c.nombre}</strong><span class="tag baja" title="Quién lo controla">${c.verifica}</span>${x.na && html`<span class="tag media">No aplica</span>`}</div>
       <p class="tenue">${c.texto}</p>
-      <p class="sc-info">Evidencia: ${c.evidencia}.${c.ajeno ? ' ' + quienTildaDoD(c) : ''}</p>
+      <p class="sc-info">Evidencia: ${c.evidencia}.${c.solo ? ' ' + c.solo + ' ' + quienTildaDoD(c) : ''}</p>
       ${c.auto && !auto && !x.na && html`<p class="sc-falta">Falta: ${c.falta}.</p>`}
-      ${check && html`<p class="sc-info">${check.na ? `No aplica: ${check.na} · ` : 'Lo marcó '}${nombreDe(check.por, ctx)} · ${momento(check.en)}</p>`}
+      ${check && html`<p class="sc-info">${textoMarcaDoD(check, ctx)} · ${momento(check.en)}</p>`}
       ${puede && !check && (na === null
         ? html`<div><button class="btn-link" onClick=${() => setNa('')}>No aplica</button></div>`
         : html`<div class="fila"><input class="entrada crece" id=${'dod-na-' + c.id} type="text" maxlength="140" aria-label=${'Por qué no aplica ' + c.nombre} placeholder="¿Por qué no aplica?" value=${na} onInput=${e => setNa(e.target.value)} onKeyDown=${e => { if (e.key === 'Enter') { e.preventDefault(); guardarNa(); } }} />
@@ -176,7 +183,7 @@ function SeccionDoD({ t, ctx, editable }) {
     <div class="seccion-cab"><h3>Definition of Done</h3><span class="mono tenue">${ev.cumplidos}/${ev.total}</span><span class="tag baja" title="Versión 1.2, FIN-66">v1.2</span>
       ${!ev.completa && cubre ? html`<span class="tag media">Con excepción</span>` : null}</div>
     <div class=${'progreso' + (ev.completa ? ' completo' : '')}><div style=${`width:${ev.cumplidos / ev.total * 100}%`}></div></div>
-    <p class="tenue">Se exige para pasar a ${nombreColumnaFinal()}. El autor la verifica y la marca; el revisor y el SQA controlan que la evidencia exista.</p>
+    <p class="tenue">Se exige para pasar a ${nombreColumnaFinal()}. Si la tarea tiene un PR, al mergearlo a develop se marca todo solo y la tarea pasa a ${nombreColumnaFinal()}. Si no, la marca el autor.</p>
     <ul class="sc-criterios">${ev.items.map(x => html`<${CriterioDoD} key=${t.id + x.c.id} x=${x} t=${t} ctx=${ctx} editable=${editable} />`)}</ul>
     ${!ctx.yo && editable && html`<p class="tenue">Sumate al tablero (menú de tu perfil) para marcar la DoD.</p>`}
 
