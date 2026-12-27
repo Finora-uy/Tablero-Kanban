@@ -10,3 +10,8 @@ roadmap-finora.json
 
 # Carga de roles Scrum (tiene nombres)
 scrum-roles.sql
+
+# Archivos de la CLI de Supabase (pruebas locales)
+supabase/.temp/
+supabase/.branches/
+supabase/config.*

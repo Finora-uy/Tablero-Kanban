@@ -210,6 +210,18 @@ La pestaña **Planning poker** (solo en la web) sirve para estimar en la primera
 - **Reconexión:** si alguien recarga o se le corta la conexión, al volver ve la sesión donde está, con su voto.
 - **Historial:** las sesiones cerradas quedan abajo, con cada ronda, quién votó qué y quién no llegó a votar. Sirven para comparar después lo estimado con las horas reales; no para evaluar personas.
 
+## API para agentes (opcional)
+
+Un agente puede cargar horas y editar tarjetas con una sola llamada, sin abrir el tablero. Cada integrante crea y revoca sus tokens en **menú de tu perfil → Editar mi perfil → Tokens de la API**.
+
+1. En Supabase → **SQL Editor**, corré [`supabase/api.sql`](supabase/api.sql) (después de `esquema.sql`).
+2. En Vercel tiene que estar `SUPABASE_SERVICE_ROLE_KEY` (la misma de los recordatorios). No hay secretos nuevos.
+3. Volvé a publicar. La API queda en `https://TU-PROYECTO.vercel.app/api/v1/…`.
+
+La API **solo escribe en producción**: en una vista previa responde `403 solo_produccion`.
+
+**Pruebas:** con Docker prendido, corré `npx supabase init`, `npx supabase start` y `npm test`. Usan solo Supabase local y **borran lo que haya en esa base local**; nunca tocan la del equipo.
+
 ## Cosas a saber
 
 - **Si nadie entra en 7 días, Supabase pausa el proyecto.**
@@ -237,6 +249,9 @@ src/                    piezas del tablero (se unen en un solo HTML)
   18-poker.css          estilos del planning poker (solo web)
 supabase/esquema.sql    tablas, reglas de acceso y funciones
 supabase/poker.sql      planning poker: sesiones, rondas, votos y funciones
+supabase/api.sql        API: tokens personales y funciones
+api/tablero.js          API para agentes (/api/v1); la lógica está en servidor/ y usa las reglas de src/2x-*.js
+pruebas/                pruebas de la API (solo contra Supabase local)
 build.mjs               arma dist/index.html (lo corre Vercel)
 armar.sh                arma finora-tablero.html (Artifact de Claude)
 ```
