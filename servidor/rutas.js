@@ -2,6 +2,9 @@
 import { createHash } from 'node:crypto';
 import { configurado, ErrorApi, puedeEscribir, rpc } from './supabase.js';
 import { crearContexto } from './contexto.js';
+import { ejecutar } from './escritura.js';
+import { verHoras } from './horas.js';
+import { TIPOS } from './operaciones.js';
 
 const MAX_CUERPO = 200_000;
 
@@ -19,9 +22,35 @@ function opciones(c) {
   };
 }
 
-// [método, patrón, alcance que exige (null: solo leer), función]
+async function una(quien, tipo, datos) {
+  const [x] = await ejecutar(quien, TIPOS, [{ tipo, datos }]);
+  if (x.error) throw x.error;
+  return x;
+}
+// Con Idempotency-Key, un reintento devuelve la primera respuesta sin guardar de nuevo
+async function conClave({ request, quien, cuerpo, ruta }, hacer) {
+  const clave = (request.headers.get('idempotency-key') || '').trim();
+  if (!clave) return hacer();
+  if (clave.length > 200) throw new ErrorApi(422, 'clave_invalida', 'Idempotency-Key admite hasta 200 caracteres.');
+  const huella = createHash('sha256').update(ruta + JSON.stringify(cuerpo)).digest('hex');
+  const previa = await rpc('api_idem_tomar', { p_usuario: quien.usuario, p_clave: clave, p_huella: huella });
+  if (previa && !previa.igual) throw new ErrorApi(422, 'clave_repetida', 'Esa Idempotency-Key ya se usó con otro pedido.');
+  if (previa && previa.respuesta) return previa.respuesta;
+  if (previa) throw new ErrorApi(409, 'en_proceso', 'El primer pedido no terminó: mirá si se guardó antes de usar otra clave.');
+  const cerrar = respuesta => rpc('api_idem_cerrar', { p_usuario: quien.usuario, p_clave: clave, p_respuesta: respuesta });
+  let r;
+  // Un error de reglas no guardó nada: se libera la clave. Si se cortó la base no se sabe, y la clave queda tomada.
+  try { r = await hacer(); } catch (e) { if (e instanceof ErrorApi && e.status < 500) await cerrar(null); throw e; }
+  await cerrar(r);
+  return r;
+}
+
+// [método, patrón, alcance que exige (null: solo leer), función, true si solo lee (recibe el contexto cargado)]
 export const RUTAS = [
-  ['GET', /^opciones$/, null, opciones],
+  ['GET', /^opciones$/, null, opciones, true],
+  ['GET', /^horas$/, null, verHoras, true],
+  ['POST', /^horas$/, 'horas', p => conClave(p, async () => ({ id: (await una(p.quien, 'horas', p.cuerpo)).id }))],
+  ['PATCH', /^horas\/([^/]+)$/, 'horas', p => una(p.quien, 'horas_editar', { ...p.cuerpo, id: p.partes[0] })],
 ];
 
 async function leerCuerpo(request) {
@@ -50,11 +79,11 @@ async function resolver(request) {
   if (!deRuta.length) throw new ErrorApi(404, 'ruta_inexistente', `No existe /${ruta}`);
   const elegida = deRuta.find(([x]) => x[0] === request.method);
   if (!elegida) throw new ErrorApi(405, 'metodo_invalido', `Usá ${deRuta.map(([x]) => x[0]).join(' o ')}`);
-  const [[, , alcance, funcion], partes] = elegida;
+  const [[, , alcance, funcion, lee], partes] = elegida;
   if (alcance && !quien.alcances.includes(alcance)) throw new ErrorApi(403, 'sin_alcance', `Tu token no tiene el alcance «${alcance}».`);
   const cuerpo = await leerCuerpo(request);
-  const c = await crearContexto(quien);
-  return funcion(c, { partes: partes.slice(1).map(decodeURIComponent), q: url.searchParams, cuerpo, request, quien });
+  const pedido = { partes: partes.slice(1).map(decodeURIComponent), q: url.searchParams, cuerpo, request, quien, ruta };
+  return lee ? funcion(await crearContexto(quien), pedido) : funcion(pedido);
 }
 
 const json = (status, cuerpo) => new Response(JSON.stringify(cuerpo), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });

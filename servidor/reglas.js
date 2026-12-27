@@ -15,10 +15,10 @@ let fabrica = null;
 function compilar() {
   const codigo = readdirSync(carpeta).filter(f => /^2[0-7][a-z]?-.*\.js$/.test(f)).sort().map(f => readFileSync(join(carpeta, f), 'utf8')).join('\n');
   const salida = EXPORTA.join(', ');
-  return new Function('preact', 'preactHooks', 'htm', 'window', `${codigo}\nreturn { ${salida}, usarBackend: b => { backend = b; } };`);
+  return new Function('preact', 'preactHooks', 'htm', 'window', 'setTimeout', `${codigo}\nreturn { ${salida}, usarBackend: b => { backend = b; } };`);
 }
 // Una copia nueva de las reglas, con su estado vacío: dos pedidos a la vez no comparten nada
 export function nuevasReglas() {
   fabrica = fabrica || compilar();
-  return fabrica({}, {}, { bind: () => () => null }, {});
+  return fabrica({}, {}, { bind: () => () => null }, {}, () => 0); // sin temporizadores: los avisos en pantalla no hacen falta
 }
