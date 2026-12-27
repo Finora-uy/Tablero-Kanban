@@ -220,6 +220,8 @@ Un agente puede cargar horas y editar tarjetas con una sola llamada, sin abrir e
 
 La API **solo escribe en producción**: en una vista previa responde `403 solo_produccion`.
 
+Guía de uso, endpoints y conexión por MCP: [`docs/api-tablero.md`](docs/api-tablero.md).
+
 **Pruebas:** con Docker prendido, corré `npx supabase init`, `npx supabase start` y `npm test`. Usan solo Supabase local y **borran lo que haya en esa base local**; nunca tocan la del equipo.
 
 ## Cosas a saber
