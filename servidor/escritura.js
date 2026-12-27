@@ -50,6 +50,11 @@ function capturar(c) {
       const [col, id] = partes(path), previo = r.estado[col].get(id);
       const data = { ...cambios, origen: ORIGEN };
       if (cambios.historial) data.historial = cambios.historial.map((h, i, l) => (i === l.length - 1 ? { ...h, origen: ORIGEN } : h));
+      // Los tildes de DoR y DoD no dejan historial: el origen va en cada marca nueva
+      for (const k of ['dor', 'dod']) if (cambios[k]?.checks) {
+        const antes = previo[k]?.checks || {};
+        data[k] = { ...cambios[k], checks: Object.fromEntries(Object.entries(cambios[k].checks).map(([i, m]) => [i, m && m !== antes[i] ? { ...m, origen: ORIGEN } : m])) };
+      }
       r.estado[col].set(id, { ...previo, ...data });
       const ya = c.escrituras.find(e => e.col === col && e.id === id);
       if (ya) Object.assign(ya.data, data);
