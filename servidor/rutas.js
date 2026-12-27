@@ -4,7 +4,9 @@ import { configurado, ErrorApi, puedeEscribir, rpc } from './supabase.js';
 import { crearContexto } from './contexto.js';
 import { ejecutar } from './escritura.js';
 import { verHoras } from './horas.js';
+import { lote } from './lote.js';
 import { TIPOS } from './operaciones.js';
+import { verTarjeta, verTarjetas } from './tarjetas.js';
 
 const MAX_CUERPO = 200_000;
 
@@ -41,7 +43,7 @@ async function conClave({ request, quien, cuerpo, ruta }, hacer) {
   let r;
   // Un error de reglas no guardó nada: se libera la clave. Si se cortó la base no se sabe, y la clave queda tomada.
   try { r = await hacer(); } catch (e) { if (e instanceof ErrorApi && e.status < 500) await cerrar(null); throw e; }
-  await cerrar(r);
+  await cerrar(r.ok === 0 ? null : r); // un lote donde falló todo tampoco guardó nada
   return r;
 }
 
@@ -51,6 +53,15 @@ export const RUTAS = [
   ['GET', /^horas$/, null, verHoras, true],
   ['POST', /^horas$/, 'horas', p => conClave(p, async () => ({ id: (await una(p.quien, 'horas', p.cuerpo)).id }))],
   ['PATCH', /^horas\/([^/]+)$/, 'horas', p => una(p.quien, 'horas_editar', { ...p.cuerpo, id: p.partes[0] })],
+  ['GET', /^tarjetas$/, null, verTarjetas, true],
+  ['GET', /^tarjetas\/([^/]+)$/, null, verTarjeta, true],
+  ['PATCH', /^tarjetas\/([^/]+)$/, 'tarjetas', p => una(p.quien, 'tarjeta', { ...p.cuerpo, tarjeta: p.partes[0] })],
+  ['PATCH', /^tarjetas\/([^/]+)\/estado$/, 'tarjetas', p => una(p.quien, 'estado', { ...p.cuerpo, tarjeta: p.partes[0] })],
+  ['PATCH', /^tarjetas\/([^/]+)\/dor\/([^/]+)$/, 'tarjetas', p => una(p.quien, 'dor', { ...p.cuerpo, tarjeta: p.partes[0], item: p.partes[1] })],
+  ['PATCH', /^tarjetas\/([^/]+)\/dod\/([^/]+)$/, 'tarjetas', p => una(p.quien, 'dod', { ...p.cuerpo, tarjeta: p.partes[0], item: p.partes[1] })],
+  ['PATCH', /^tarjetas\/([^/]+)\/criterios\/([^/]+)$/, 'tarjetas', p => una(p.quien, 'criterio', { ...p.cuerpo, tarjeta: p.partes[0], item: p.partes[1] })],
+  // Cada operación del lote controla su propio alcance
+  ['POST', /^lote$/, null, p => conClave(p, () => lote(p.quien, TIPOS, p.cuerpo))],
 ];
 
 async function leerCuerpo(request) {
