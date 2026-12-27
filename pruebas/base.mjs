@@ -35,7 +35,7 @@ export const hash = t => createHash('sha256').update(t).digest('hex');
 // Equipo inventado: Ana (SM), Beto (PO) y Caro
 export async function preparar() {
   for (const f of ['esquema.sql', 'api.sql']) sql(readFileSync(new URL('../supabase/' + f, import.meta.url), 'utf8'));
-  sql(`truncate docs, equipo_permitido, github_prs, api_tokens; delete from auth.users where email like '%@prueba.test';`);
+  sql(`truncate docs, equipo_permitido, github_prs, api_tokens, api_idempotencia; delete from auth.users where email like '%@prueba.test';`);
   const u = {};
   for (const [id, nombre] of [['ana', 'Ana'], ['beto', 'Beto'], ['caro', 'Caro']]) {
     const uid = await crearUsuario(`${id}@prueba.test`);
@@ -47,6 +47,7 @@ export async function preparar() {
   for (const n of [1, 2]) poner('sprints', 'sprint-' + n, { numero: n, semanas: 2 });
   return u;
 }
+export const tarea = (numero, data = {}) => poner('tareas', 't' + numero, { numero, titulo: `Tarjeta ${numero}`, tipo: 'tarea', columna: 'por-hacer', orden: numero * 1024, asignados: [], etiquetas: [], archivada: false, historial: [], ...data });
 const { atender } = await import('../servidor/rutas.js');
 export async function api(token, metodo, ruta, cuerpo, cabeceras = {}) {
   const r = await atender(new Request('http://localhost/api/v1/' + ruta, {
