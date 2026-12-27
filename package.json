@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "claude": "sh armar.sh"
+    "claude": "sh armar.sh",
+    "test": "node --test --test-concurrency=1 pruebas/*.test.mjs"
   },
   "dependencies": {
     "@vercel/functions": "3.10.2"

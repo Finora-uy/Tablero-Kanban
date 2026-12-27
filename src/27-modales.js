@@ -117,6 +117,7 @@ function ModalIntegrante({ ctx, e, id, alCerrar }) {
     <div class="campo"><span class="campo-etq">Color</span><${Muestras} idBase="in-color" valor=${color} alCambiar=${setColor} /></div>
     <${CampoGithub} idCampo="in-github" valor=${github} alCambiar=${setGithub} gh=${gh} />
     ${id && m && m.userId && e.userId && m.userId === e.userId && html`<p class="tenue" style="font-size:12.5px">Este perfil está vinculado a tu cuenta, así que te reconoce en cualquier dispositivo.</p>`}
+    ${extensiones.tokens && m && m.userId && m.userId === e.userId && html`<${extensiones.tokens} />`}
   <//>`;
 }
 

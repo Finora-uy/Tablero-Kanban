@@ -16,6 +16,7 @@ extensiones.plataforma = 'web';
   });
   web.cliente = cliente;
   extensiones.equipo = BloqueInvitaciones;
+  extensiones.tokens = BloqueTokens;
   extensiones.recordarOk = recordarOkWeb;
   extensiones.avisarRever = avisarReverWeb;
   render(html`<${RaizWeb} cliente=${cliente} />`, raiz);
